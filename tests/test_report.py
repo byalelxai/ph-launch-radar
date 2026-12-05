@@ -128,6 +128,8 @@ class ReportTests(unittest.TestCase):
         text = render_markdown(_report(dry_run=False))
         self.assertNotIn(SAMPLE_BANNER, text)
         self.assertIn(ATTRIBUTION_MARKDOWN, text)
+        self.assertIn("This is a real run for 2026-01-15", text)
+        self.assertIn("using Grok model", text)
 
     def test_trends_section(self) -> None:
         trends = TrendSummary(

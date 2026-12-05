@@ -201,6 +201,15 @@ def main(argv: list[str] | None = None) -> int:
 
     latest = reports[-1]
     trends = build_trends(reports) if len(reports) > 1 else None
+    if latest.usage:
+        parts = []
+        if latest.usage.get("prompt_tokens") is not None:
+            parts.append(f"{latest.usage['prompt_tokens']} prompt")
+        if latest.usage.get("completion_tokens") is not None:
+            parts.append(f"{latest.usage['completion_tokens']} completion")
+        if latest.usage.get("total_tokens") is not None:
+            parts.append(f"{latest.usage['total_tokens']} total")
+        print("Grok usage: " + ", ".join(parts) + " tokens", file=sys.stderr)
 
     if destinations is None:
         stream = (

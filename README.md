@@ -26,7 +26,30 @@ Optional: `--days N` walks backward from `--date`, saves each day as JSON, and a
 
 ## Demo output
 
-The report in [`examples/`](examples/) was generated with `--dry-run`. It uses **invented fixture products and mocked Grok-style classifications**. Those products are **not real Product Hunt launches**, even though the topic names look like ordinary Product Hunt topics. Live runs replace the fixtures with that day's actual top posts and with output from the Grok API.
+A real run for 2026-12-04 (Pacific Time), using Grok model `grok-4.20-0309-non-reasoning`, is in [examples/live-report-2026-12-04.md](examples/live-report-2026-12-04.md). That file uses actual Product Hunt launches and includes the Product Hunt attribution line.
+
+Excerpt:
+
+```markdown
+# Product Hunt Launch Radar — 2026-12-04
+
+This is a real run for 2026-12-04, using Grok model `grok-4.20-0309-non-reasoning`. Launch data comes from the Product Hunt API.
+
+## Today's top 10
+
+| # | Product | Votes | Category | Topics | Tagline |
+| ---: | --- | ---: | --- | --- | --- |
+| 1 | SoduWork | 399 | AI | Productivity, Open Source, Artificial Intelligence, GitHub | AI that works for every role |
+| 2 | finerd split | 378 | Finance | Productivity, Personal Finance | An AI agent for splitting expenses in your group chat |
+| 3 | Otari by Mozilla AI | 321 | Developer Tools | Open Source, Developer Tools, Artificial Intelligence | Every model and tool your agents need |
+
+### Finance
+1. finerd split (PH #2, 378 votes; topics: Productivity, Personal Finance) — finerd split is an AI agent that records expenses and splits bills directly in group chats like WhatsApp or Telegram.
+
+Launch data from [Product Hunt](https://www.producthunt.com/). This project is for personal, non-commercial use and is not affiliated with Product Hunt.
+```
+
+The older report in [`examples/sample-report.md`](examples/sample-report.md) was generated with `--dry-run`. It uses **invented fixture products and mocked Grok-style classifications**. Those products are **not real Product Hunt launches**, even though the topic names look like ordinary Product Hunt topics.
 
 A dry-run digest is labeled up front:
 

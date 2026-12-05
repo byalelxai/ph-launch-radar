@@ -100,6 +100,7 @@ class GrokClient:
         self.model = model
         self.api_base = api_base.rstrip("/")
         self.poster = poster or UrllibPoster()
+        self.last_usage: dict[str, Any] | None = None
 
     @property
     def chat_completions_url(self) -> str:
@@ -150,6 +151,7 @@ class GrokClient:
             else:
                 raise
 
+        self.last_usage = sanitize_usage(body.get("usage"))
         try:
             content = body["choices"][0]["message"]["content"]
         except (KeyError, IndexError, TypeError) as exc:
@@ -452,6 +454,37 @@ def fallback_blurb(launch: Launch, categories: tuple[str, ...]) -> str:
     primary = categories[0] if categories else UNCATEGORIZED
     what = launch.tagline or launch.name
     return f"{what} — filed under {primary} from Product Hunt topics: {topic_list}."
+
+
+
+def sanitize_usage(raw: Any) -> dict[str, Any] | None:
+    """Keep numeric token counts only; never store request headers or payloads."""
+    if not isinstance(raw, dict):
+        return None
+    allowed = {
+        "prompt_tokens",
+        "completion_tokens",
+        "total_tokens",
+        "reasoning_tokens",
+        "cached_tokens",
+        "prompt_tokens_details",
+        "completion_tokens_details",
+    }
+    cleaned: dict[str, Any] = {}
+    for key, value in raw.items():
+        if key not in allowed:
+            continue
+        if isinstance(value, (int, float)):
+            cleaned[key] = value
+        elif isinstance(value, dict):
+            details = {
+                inner_key: inner_val
+                for inner_key, inner_val in value.items()
+                if isinstance(inner_val, (int, float))
+            }
+            if details:
+                cleaned[key] = details
+    return cleaned or None
 
 
 def extract_json_object(raw: str) -> dict[str, Any]:

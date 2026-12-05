@@ -24,6 +24,16 @@ def render_markdown(
     trends: TrendSummary | None = None,
 ) -> str:
     lines: list[str] = [f"# Product Hunt Launch Radar — {report.date}", ""]
+    if not (report.sample_data or report.dry_run):
+        lines.extend(
+            [
+                (
+                    f"This is a real run for {report.date}, using Grok model `{report.model}`. "
+                    "Launch data comes from the Product Hunt API."
+                ),
+                "",
+            ]
+        )
     if trends and trends.days > 1:
         lines = [f"# Product Hunt Launch Radar — {trends.start} to {trends.end}", ""]
         if report.sample_data or report.dry_run or trends.sample_data:
@@ -175,7 +185,7 @@ def _meta_lines(report: RadarReport) -> list[str]:
     else:
         source = "derived from Product Hunt topics, normalized by Grok"
     categories = ", ".join(report.categories) or "(none)"
-    return [
+    lines = [
         f"- **Day:** {report.date} ({report.timezone})",
         f"- **Window:** `{report.posted_after}` → `{report.posted_before}`",
         f"- **Scope:** {scope} ({len(report.launches)} launches)",
@@ -183,8 +193,11 @@ def _meta_lines(report: RadarReport) -> list[str]:
         f"- **Max categories per product:** {report.max_categories}",
         f"- **Grok model:** `{report.model}`",
         f"- **Mode:** {'dry-run (fixtures, no API calls)' if report.dry_run else 'live APIs'}",
-        "",
     ]
+    if report.usage:
+        lines.append(f"- **Grok usage:** {_usage_label(report.usage)}")
+    lines.append("")
+    return lines
 
 
 def _top_table(items: list[ClassifiedLaunch]) -> str:
@@ -260,3 +273,21 @@ def _md_link(text: str, url: str | None) -> str:
 
 def _cell(text: str) -> str:
     return (text or "").replace("|", "\\|").replace("\n", " ").strip()
+
+
+def _usage_label(usage: dict) -> str:
+    prompt = usage.get("prompt_tokens")
+    completion = usage.get("completion_tokens")
+    total = usage.get("total_tokens")
+    parts: list[str] = []
+    if prompt is not None:
+        parts.append(f"{prompt} prompt tokens")
+    if completion is not None:
+        parts.append(f"{completion} completion tokens")
+    if total is not None:
+        parts.append(f"{total} total")
+    details = usage.get("completion_tokens_details") or {}
+    reasoning = usage.get("reasoning_tokens") or details.get("reasoning_tokens")
+    if reasoning:
+        parts.append(f"{reasoning} reasoning")
+    return ", ".join(str(part) for part in parts) if parts else "available"

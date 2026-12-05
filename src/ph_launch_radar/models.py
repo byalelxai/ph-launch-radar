@@ -110,6 +110,7 @@ class RadarReport:
     override_categories: tuple[str, ...] | None = None
     launches: list[ClassifiedLaunch] = field(default_factory=list)
     notes: tuple[str, ...] = ()
+    usage: dict[str, Any] | None = None
 
     def ranked(self) -> list[ClassifiedLaunch]:
         return sorted(self.launches, key=lambda item: item.position)
@@ -159,6 +160,7 @@ class RadarReport:
                 for category, items in self.by_category()
             },
             "category_counts": self.category_counts(),
+            "usage": self.usage,
             "attribution": ATTRIBUTION_LINE,
             "attribution_url": PRODUCT_HUNT_HOME,
         }

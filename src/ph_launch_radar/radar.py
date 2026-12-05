@@ -158,6 +158,7 @@ def build_report(
         override_categories=override,
     )
     return _assemble_report(
+        usage=grok.last_usage,
         day=day,
         posted_after=posted_after,
         posted_before=posted_before,
@@ -249,6 +250,7 @@ def _assemble_report(
     positioned: list[tuple[int, Launch]],
     day_result: DayClassification,
     notes: tuple[str, ...],
+    usage: dict | None = None,
 ) -> RadarReport:
     classified: list[ClassifiedLaunch] = []
     missing: list[str] = []
@@ -279,4 +281,5 @@ def _assemble_report(
         override_categories=override,
         launches=classified,
         notes=notes,
+        usage=usage,
     )
