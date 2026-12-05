@@ -49,7 +49,7 @@ def build_trends(reports: list[RadarReport]) -> TrendSummary:
     if not reports:
         raise ValueError("At least one daily report is required to build trends.")
     ordered = sorted(reports, key=lambda item: item.date)
-    categories = ordered[-1].categories
+    categories = _union_categories(ordered)
     counts: dict[str, dict[str, int]] = {category: {} for category in categories}
     for report in ordered:
         day_counts = report.category_counts()
@@ -64,3 +64,17 @@ def build_trends(reports: list[RadarReport]) -> TrendSummary:
         counts=counts,
         sample_data=any(report.sample_data for report in ordered),
     )
+
+
+def _union_categories(reports: list[RadarReport]) -> tuple[str, ...]:
+    """Keep first-seen category names so later days can introduce new groups."""
+    names: list[str] = []
+    seen: set[str] = set()
+    for report in reports:
+        for category in report.categories:
+            key = category.casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            names.append(category)
+    return tuple(names)

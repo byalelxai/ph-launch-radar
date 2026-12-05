@@ -58,6 +58,20 @@ class DryRunRadarTests(unittest.TestCase):
             self.assertTrue(item.classification.blurb)
             self.assertFalse(hasattr(item.classification, "outreach_note"))
 
+    def test_max_categories_two_lists_spanning_products_twice(self) -> None:
+        report = build_report(date(2026, 1, 15), limit=10, dry_run=True, max_categories=2)
+        self.assertEqual(report.max_categories, 2)
+        by_id = {item.launch.id: item for item in report.launches}
+        self.assertEqual(by_id["fixture-driftline-models"].classification.categories, ("AI", "Developer Tools"))
+        self.assertEqual(by_id["fixture-wren-transcripts"].classification.categories, ("AI", "Productivity"))
+        groups = dict(report.by_category())
+        self.assertIn("Driftline Models", [item.launch.name for item in groups["Developer Tools"]])
+        self.assertIn("Wren Transcripts", [item.launch.name for item in groups["Productivity"]])
+        counts = report.category_counts()
+        self.assertEqual(counts["AI"], 3)
+        self.assertEqual(counts["Developer Tools"], 3)
+        self.assertEqual(counts["Productivity"], 3)
+
     def test_limit_is_applied_in_dry_run(self) -> None:
         report = build_report(date(2026, 1, 15), limit=3, dry_run=True)
         self.assertEqual(len(report.launches), 3)
@@ -118,7 +132,8 @@ class DotenvTests(unittest.TestCase):
 
     def test_parse_category_list_adds_other(self) -> None:
         self.assertEqual(parse_category_list("AI, Design, AI")[-1], "Other")
-        self.assertEqual(parse_category_list(None)[0], "AI")
+        self.assertIsNone(parse_category_list(None))
+        self.assertIsNone(parse_category_list("  "))
 
 
 class CliTests(unittest.TestCase):
@@ -146,6 +161,11 @@ class CliTests(unittest.TestCase):
             self.assertTrue(payload["sample_data"])
             self.assertEqual(payload["count"], 10)
             self.assertEqual(payload["category_counts"]["AI"], 3)
+            self.assertIn("Artificial Intelligence", md)
+            self.assertIn("Topic groups", md)
+            self.assertTrue(payload["category_groups"])
+            self.assertIn("topics", payload["launches"][0]["launch"])
+            self.assertEqual(payload["max_categories"], 1)
 
     def test_days_writes_history_and_trends(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -202,6 +222,7 @@ class CliTests(unittest.TestCase):
             self.assertEqual(settings.product_hunt_token, "ph-test")
             self.assertEqual(settings.missing_live_keys(), [])
             self.assertEqual(settings.categories, ("AI", "Design", "Other"))
+            self.assertEqual(settings.max_categories, 1)
 
 
 if __name__ == "__main__":

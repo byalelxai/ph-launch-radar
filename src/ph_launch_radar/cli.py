@@ -9,6 +9,7 @@ from pathlib import Path
 from ph_launch_radar import __version__
 from ph_launch_radar.config import (
     DEFAULT_LIMIT,
+    DEFAULT_MAX_CATEGORIES,
     DEFAULT_MODEL,
     DEFAULT_ORDER,
     DEFAULT_PER_CATEGORY,
@@ -30,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="ph-launch-radar",
         description=(
             "Pull a day's top Product Hunt launches and use the Grok API "
-            "to group them into categories for a daily digest."
+            "to merge their official topics into readable category groups."
         ),
     )
     parser.add_argument(
@@ -54,7 +55,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--categories",
         metavar="LIST",
-        help='Comma-separated category labels (default: "AI, Design, Developer Tools, Productivity, Marketing, Other", or PH_RADAR_CATEGORIES). Other is added if omitted.',
+        help="Optional comma-separated override list (or PH_RADAR_CATEGORIES). By default, categories are derived from each day's Product Hunt topics. Other is added if you set a list and omit it.",
+    )
+    parser.add_argument(
+        "--max-categories",
+        type=int,
+        default=None,
+        dest="max_categories",
+        help=f"How many categories a product may appear under when its topics span groups (default: {DEFAULT_MAX_CATEGORIES}).",
     )
     parser.add_argument(
         "--out",
@@ -138,6 +146,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.days < 1:
         print("error: --days must be at least 1", file=sys.stderr)
         return 2
+    if args.max_categories is not None and args.max_categories < 1:
+        print("error: --max-categories must be at least 1", file=sys.stderr)
+        return 2
 
     try:
         destinations = resolve_output_paths(args.out, args.fmt)
@@ -154,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
 
     categories = parse_category_list(args.categories) if args.categories else settings.categories
+    max_categories = args.max_categories if args.max_categories is not None else settings.max_categories
     history_dir = Path(args.history_dir) if args.history_dir else (Path("history") if args.days > 1 else None)
 
     requested_days = date_range_ending(end_day, args.days)
@@ -173,6 +185,7 @@ def main(argv: list[str] | None = None) -> int:
                 order=args.order,
                 categories=categories,
                 per_category=args.per_category,
+                max_categories=max_categories,
                 fixtures_dir=fixtures_dir,
             )
             if extra_notes:

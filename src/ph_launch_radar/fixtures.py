@@ -11,9 +11,9 @@ from importlib import resources
 from pathlib import Path
 from typing import Any
 
-from ph_launch_radar.config import DEFAULT_CATEGORIES
-from ph_launch_radar.grok_client import parse_classification
-from ph_launch_radar.models import Classification, Launch
+from ph_launch_radar.config import DEFAULT_MAX_CATEGORIES
+from ph_launch_radar.grok_client import parse_day_classification
+from ph_launch_radar.models import Launch
 from ph_launch_radar.ph_client import parse_post
 
 PACKAGE = "ph_launch_radar"
@@ -45,18 +45,37 @@ def load_fixture_launches(fixtures_dir: Path | None = None, day: str | None = No
     return days[max(days)]
 
 
-def load_fixture_classifications(fixtures_dir: Path | None = None) -> dict[str, Classification]:
+def load_fixture_day_classification(
+    fixtures_dir: Path | None,
+    *,
+    day: str | None,
+    launches: list[Launch],
+    max_categories: int = DEFAULT_MAX_CATEGORIES,
+    override_categories: tuple[str, ...] | None = None,
+    model: str = "fixture",
+):
     payload = _load_json("sample_classifications.json", fixtures_dir)
-    items = payload.get("classifications")
-    if not isinstance(items, dict):
+    by_day = payload.get("days")
+    record: dict[str, Any] | None = None
+    if isinstance(by_day, dict):
+        if day and day in by_day:
+            record = by_day[day]
+        else:
+            record = by_day.get(max(by_day)) if by_day else None
+    if record is None and payload.get("groups") is not None:
+        record = payload
+    if not isinstance(record, dict):
         raise ValueError(
-            "Fixture sample_classifications.json must contain a 'classifications' object."
+            "Fixture sample_classifications.json must contain per-day groups and products."
         )
-    categories = tuple(payload.get("categories") or DEFAULT_CATEGORIES)
-    return {
-        key: parse_classification(json.dumps(value), categories=categories, model="fixture")
-        for key, value in items.items()
-    }
+    # parse_day_classification expects a JSON object with groups + products.
+    return parse_day_classification(
+        json.dumps(record),
+        launches,
+        max_categories=max_categories,
+        override_categories=override_categories,
+        model=model,
+    )
 
 
 def latest_fixture_date(fixtures_dir: Path | None = None) -> str:

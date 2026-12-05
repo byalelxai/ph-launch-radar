@@ -13,14 +13,8 @@ PH_TIMEZONE = "America/Los_Angeles"
 DEFAULT_LIMIT = 10
 DEFAULT_PER_CATEGORY = 3
 DEFAULT_ORDER = "VOTES"
-DEFAULT_CATEGORIES = (
-    "AI",
-    "Design",
-    "Developer Tools",
-    "Productivity",
-    "Marketing",
-    "Other",
-)
+DEFAULT_MAX_CATEGORIES = 1
+UNCATEGORIZED = "Uncategorized"
 PRODUCT_HUNT_HOME = "https://www.producthunt.com/"
 ATTRIBUTION_LINE = (
     "Launch data from Product Hunt (https://www.producthunt.com/). "
@@ -65,10 +59,15 @@ def load_dotenv(path: Path | None = None) -> Path | None:
     return env_path
 
 
-def parse_category_list(value: str | None) -> tuple[str, ...]:
-    """Parse a comma-separated category list, always keeping an Other fallback."""
+def parse_category_list(value: str | None) -> tuple[str, ...] | None:
+    """Parse an optional comma-separated override list.
+
+    Returns None when the value is empty, meaning categories should be
+    derived from Product Hunt topics. If a list is provided and it does
+    not include Other, Other is appended as a fallback bucket.
+    """
     if value is None or not str(value).strip():
-        return DEFAULT_CATEGORIES
+        return None
     parts = [item.strip() for item in str(value).split(",")]
     ordered: list[str] = []
     seen: set[str] = set()
@@ -81,10 +80,22 @@ def parse_category_list(value: str | None) -> tuple[str, ...]:
         seen.add(key)
         ordered.append(part)
     if not ordered:
-        return DEFAULT_CATEGORIES
+        return None
     if "other" not in seen:
         ordered.append("Other")
     return tuple(ordered)
+
+
+def parse_max_categories(value: str | int | None) -> int:
+    if value is None or value == "":
+        return DEFAULT_MAX_CATEGORIES
+    try:
+        number = int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("max categories must be an integer of at least 1") from exc
+    if number < 1:
+        raise ValueError("max categories must be at least 1")
+    return number
 
 
 @dataclass(frozen=True)
@@ -94,7 +105,8 @@ class Settings:
     xai_model: str
     xai_api_base: str
     ph_api_url: str
-    categories: tuple[str, ...]
+    categories: tuple[str, ...] | None
+    max_categories: int
 
     @classmethod
     def from_env(cls, env_file: Path | None = None) -> Settings:
@@ -108,6 +120,7 @@ class Settings:
             ),
             ph_api_url=os.environ.get("PRODUCT_HUNT_API_URL") or DEFAULT_PH_API_URL,
             categories=parse_category_list(os.environ.get("PH_RADAR_CATEGORIES")),
+            max_categories=parse_max_categories(os.environ.get("PH_RADAR_MAX_CATEGORIES")),
         )
 
     def missing_live_keys(self) -> list[str]:

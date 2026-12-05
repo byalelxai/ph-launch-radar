@@ -6,19 +6,14 @@
     "end": "2026-01-15",
     "days": 2,
     "categories": [
-      "AI",
-      "Design",
-      "Developer Tools",
       "Productivity",
-      "Marketing",
-      "Other"
+      "Developer Tools",
+      "Design",
+      "AI",
+      "Marketing"
     ],
     "counts": {
-      "AI": {
-        "2026-01-14": 2,
-        "2026-01-15": 3
-      },
-      "Design": {
+      "Productivity": {
         "2026-01-14": 2,
         "2026-01-15": 2
       },
@@ -26,17 +21,17 @@
         "2026-01-14": 2,
         "2026-01-15": 2
       },
-      "Productivity": {
+      "Design": {
         "2026-01-14": 2,
         "2026-01-15": 2
+      },
+      "AI": {
+        "2026-01-14": 2,
+        "2026-01-15": 3
       },
       "Marketing": {
         "2026-01-14": 2,
         "2026-01-15": 1
-      },
-      "Other": {
-        "2026-01-14": 0,
-        "2026-01-15": 0
       }
     },
     "sample_data": true,
@@ -54,17 +49,63 @@
     "dry_run": true,
     "sample_data": true,
     "categories": [
-      "AI",
-      "Design",
-      "Developer Tools",
       "Productivity",
+      "Developer Tools",
+      "Design",
       "Marketing",
-      "Other"
+      "AI"
+    ],
+    "category_groups": [
+      {
+        "category": "Productivity",
+        "topics": [
+          "Email",
+          "Calendar",
+          "Remote Work",
+          "Productivity"
+        ]
+      },
+      {
+        "category": "Developer Tools",
+        "topics": [
+          "Developer Tools",
+          "Command Line",
+          "APIs"
+        ]
+      },
+      {
+        "category": "Design",
+        "topics": [
+          "Design Tools",
+          "Color",
+          "Collaboration"
+        ]
+      },
+      {
+        "category": "Marketing",
+        "topics": [
+          "Marketing",
+          "Writing",
+          "Copywriting"
+        ]
+      },
+      {
+        "category": "AI",
+        "topics": [
+          "Artificial Intelligence",
+          "Machine Learning",
+          "AI Agents",
+          "Meetings"
+        ]
+      }
     ],
     "per_category": 3,
+    "max_categories": 1,
+    "override_categories": null,
     "notes": [
       "SAMPLE DATA: fixture products and mocked Grok classifications. Not real Product Hunt launches.",
       "No Product Hunt or xAI API calls were made.",
+      "Categories are derived from invented Product Hunt-style topics, then merged into readable groups.",
       "Built-in sample days: 2026-01-14, 2026-01-15."
     ],
     "count": 10,
@@ -100,7 +141,10 @@
         },
         "classification": {
           "category": "Productivity",
-          "blurb": "An email client that collapses overnight mail into a morning brief, so it belongs with tools that cut daily busywork.",
+          "categories": [
+            "Productivity"
+          ],
+          "blurb": "An email client that collapses overnight mail into a morning brief, so it belongs with Productivity tools that cut daily busywork.",
           "model": "grok-4.7 (fixture)"
         }
       },
@@ -135,7 +179,10 @@
         },
         "classification": {
           "category": "Developer Tools",
-          "blurb": "A terminal log viewer that lines up timestamps and errors, which is a classic developer-tool job.",
+          "categories": [
+            "Developer Tools"
+          ],
+          "blurb": "A terminal log viewer that lines up timestamps and errors, which is a classic Developer Tools job.",
           "model": "grok-4.7 (fixture)"
         }
       },
@@ -155,7 +202,8 @@
           "created_at": "2026-01-15T09:05:00-08:00",
           "topics": [
             "Calendar",
-            "Remote Work"
+            "Remote Work",
+            "Productivity"
           ],
           "makers": [
             {
@@ -170,6 +218,9 @@
         },
         "classification": {
           "category": "Productivity",
+          "categories": [
+            "Productivity"
+          ],
           "blurb": "A calmer shared week view with focus blocks and async updates, aimed at teams who want fewer meetings.",
           "model": "grok-4.7 (fixture)"
         }
@@ -189,8 +240,8 @@
           "daily_rank": 4,
           "created_at": "2026-01-15T08:30:00-08:00",
           "topics": [
-            "Design",
-            "Design Tools"
+            "Design Tools",
+            "Color"
           ],
           "makers": [
             {
@@ -205,6 +256,9 @@
         },
         "classification": {
           "category": "Design",
+          "categories": [
+            "Design"
+          ],
           "blurb": "A living color system that stays in sync across design files and code, which is core design-ops work.",
           "model": "grok-4.7 (fixture)"
         }
@@ -225,7 +279,8 @@
           "created_at": "2026-01-15T07:55:00-08:00",
           "topics": [
             "Marketing",
-            "Writing"
+            "Writing",
+            "Copywriting"
           ],
           "makers": [
             {
@@ -240,7 +295,10 @@
         },
         "classification": {
           "category": "Marketing",
-          "blurb": "A launch-page copy helper that turns a brief into headlines and sections, so it sits with marketing tools.",
+          "categories": [
+            "Marketing"
+          ],
+          "blurb": "A launch-page copy helper that turns a brief into headlines and sections, so it sits with Marketing tools.",
           "model": "grok-4.7 (fixture)"
         }
       },
@@ -260,7 +318,8 @@
           "created_at": "2026-01-15T06:48:00-08:00",
           "topics": [
             "Artificial Intelligence",
-            "Mobile"
+            "Machine Learning",
+            "Developer Tools"
           ],
           "makers": [
             {
@@ -275,7 +334,10 @@
         },
         "classification": {
           "category": "AI",
-          "blurb": "A runtime for small on-device models in mobile apps, which is an applied AI product rather than a generic utility.",
+          "categories": [
+            "AI"
+          ],
+          "blurb": "A runtime for small on-device models in mobile apps, grouped under AI from its Artificial Intelligence and Machine Learning topics.",
           "model": "grok-4.7 (fixture)"
         }
       },
@@ -294,7 +356,7 @@
           "daily_rank": 7,
           "created_at": "2026-01-15T09:22:00-08:00",
           "topics": [
-            "Design",
+            "Design Tools",
             "Collaboration"
           ],
           "makers": [
@@ -310,6 +372,9 @@
         },
         "classification": {
           "category": "Design",
+          "categories": [
+            "Design"
+          ],
           "blurb": "A moodboard tool that keeps references linked to live design files, built for visual design collaboration.",
           "model": "grok-4.7 (fixture)"
         }
@@ -330,7 +395,7 @@
           "created_at": "2026-01-15T08:05:00-08:00",
           "topics": [
             "Artificial Intelligence",
-            "Research"
+            "AI Agents"
           ],
           "makers": [
             {
@@ -345,7 +410,10 @@
         },
         "classification": {
           "category": "AI",
-          "blurb": "Research agents that return a brief with sources, so the product is an AI research workflow, not just a notes app.",
+          "categories": [
+            "AI"
+          ],
+          "blurb": "Research agents that return a brief with sources, filed under AI from its Artificial Intelligence and AI Agents topics.",
           "model": "grok-4.7 (fixture)"
         }
       },
@@ -380,6 +448,9 @@
         },
         "classification": {
           "category": "Developer Tools",
+          "categories": [
+            "Developer Tools"
+          ],
           "blurb": "A webhook debugger with one-click replay, which is infrastructure work for people shipping APIs.",
           "model": "grok-4.7 (fixture)"
         }
@@ -400,7 +471,8 @@
           "created_at": "2026-01-15T09:40:00-08:00",
           "topics": [
             "Artificial Intelligence",
-            "Meetings"
+            "Meetings",
+            "Productivity"
           ],
           "makers": [
             {
@@ -415,187 +487,90 @@
         },
         "classification": {
           "category": "AI",
-          "blurb": "Meeting transcripts that tag decisions and follow-ups, using language models as the main feature.",
+          "categories": [
+            "AI"
+          ],
+          "blurb": "Meeting transcripts that tag decisions and follow-ups, grouped under AI from its Artificial Intelligence topic.",
           "model": "grok-4.7 (fixture)"
         }
       }
     ],
     "by_category": {
-      "AI": [
+      "Productivity": [
         {
-          "position": 6,
+          "position": 1,
           "launch": {
-            "id": "fixture-driftline-models",
-            "name": "Driftline Models",
-            "tagline": "Small on-device models you can actually ship in a mobile app",
-            "url": "https://example.com/producthunt/driftline-models",
-            "slug": "driftline-models",
-            "description": "Driftline Models packages compact on-device models with a simple runtime so a mobile app can classify or summarize text without sending data to a server.",
-            "website": "https://example.com/driftline-models",
-            "votes_count": 98,
-            "comments_count": 19,
-            "daily_rank": 6,
-            "created_at": "2026-01-15T06:48:00-08:00",
+            "id": "fixture-northstar-inbox",
+            "name": "Northstar Inbox",
+            "tagline": "A focused email client that turns your inbox into a daily briefing",
+            "url": "https://example.com/producthunt/northstar-inbox",
+            "slug": "northstar-inbox",
+            "description": "Northstar Inbox groups overnight mail into a short morning brief, then hides the rest until you choose to dig in. Built for people who want email to stay useful without taking over the day.",
+            "website": "https://example.com/northstar-inbox",
+            "votes_count": 214,
+            "comments_count": 37,
+            "daily_rank": 1,
+            "created_at": "2026-01-15T08:12:00-08:00",
             "topics": [
-              "Artificial Intelligence",
-              "Mobile"
+              "Email",
+              "Productivity"
             ],
             "makers": [
               {
-                "name": "Mina Cho",
-                "username": "minacho-sample",
+                "name": "Jordan Lee",
+                "username": "jordanlee-sample",
                 "headline": "Independent maker",
-                "url": "https://example.com/makers/minacho-sample"
+                "url": "https://example.com/makers/jordanlee-sample"
               }
             ],
-            "hunter_name": "Mina Cho",
-            "hunter_username": "minacho-sample"
+            "hunter_name": "Jordan Lee",
+            "hunter_username": "jordanlee-sample"
           },
           "classification": {
-            "category": "AI",
-            "blurb": "A runtime for small on-device models in mobile apps, which is an applied AI product rather than a generic utility.",
+            "category": "Productivity",
+            "categories": [
+              "Productivity"
+            ],
+            "blurb": "An email client that collapses overnight mail into a morning brief, so it belongs with Productivity tools that cut daily busywork.",
             "model": "grok-4.7 (fixture)"
           }
         },
         {
-          "position": 8,
+          "position": 3,
           "launch": {
-            "id": "fixture-quilt-agents",
-            "name": "Quilt Agents",
-            "tagline": "Research agents that leave a readable trail of sources",
-            "url": "https://example.com/producthunt/quilt-agents",
-            "slug": "quilt-agents",
-            "description": "Quilt Agents runs a research pass over a question and returns a short brief with the sources it used, so you can see how an answer was put together.",
-            "website": "https://example.com/quilt-agents",
-            "votes_count": 84,
-            "comments_count": 15,
-            "daily_rank": 8,
-            "created_at": "2026-01-15T08:05:00-08:00",
+            "id": "fixture-meadow-calendar",
+            "name": "Meadow Calendar",
+            "tagline": "A calm shared calendar for small teams who hate status meetings",
+            "url": "https://example.com/producthunt/meadow-calendar",
+            "slug": "meadow-calendar",
+            "description": "Meadow Calendar is a shared week view with light work blocks instead of back-to-back meetings. Teams can mark focus time, drop async updates on a day, and keep the calendar readable.",
+            "website": "https://example.com/meadow-calendar",
+            "votes_count": 121,
+            "comments_count": 18,
+            "daily_rank": 3,
+            "created_at": "2026-01-15T09:05:00-08:00",
             "topics": [
-              "Artificial Intelligence",
-              "Research"
+              "Calendar",
+              "Remote Work",
+              "Productivity"
             ],
             "makers": [
               {
-                "name": "Amelia Hart",
-                "username": "ameliahart-sample",
+                "name": "Priya Raman",
+                "username": "priyaraman-sample",
                 "headline": "Independent maker",
-                "url": "https://example.com/makers/ameliahart-sample"
+                "url": "https://example.com/makers/priyaraman-sample"
               }
             ],
-            "hunter_name": "Amelia Hart",
-            "hunter_username": "ameliahart-sample"
+            "hunter_name": "Priya Raman",
+            "hunter_username": "priyaraman-sample"
           },
           "classification": {
-            "category": "AI",
-            "blurb": "Research agents that return a brief with sources, so the product is an AI research workflow, not just a notes app.",
-            "model": "grok-4.7 (fixture)"
-          }
-        },
-        {
-          "position": 10,
-          "launch": {
-            "id": "fixture-wren-transcripts",
-            "name": "Wren Transcripts",
-            "tagline": "Meeting transcripts that tag decisions and follow-ups as they appear",
-            "url": "https://example.com/producthunt/wren-transcripts",
-            "slug": "wren-transcripts",
-            "description": "Wren Transcripts turns a recorded meeting into a transcript and flags decisions and follow-ups so the notes stay useful after the call ends.",
-            "website": "https://example.com/wren-transcripts",
-            "votes_count": 71,
-            "comments_count": 12,
-            "daily_rank": 10,
-            "created_at": "2026-01-15T09:40:00-08:00",
-            "topics": [
-              "Artificial Intelligence",
-              "Meetings"
+            "category": "Productivity",
+            "categories": [
+              "Productivity"
             ],
-            "makers": [
-              {
-                "name": "Lucia Perez",
-                "username": "luciaperez-sample",
-                "headline": "Independent maker",
-                "url": "https://example.com/makers/luciaperez-sample"
-              }
-            ],
-            "hunter_name": "Lucia Perez",
-            "hunter_username": "luciaperez-sample"
-          },
-          "classification": {
-            "category": "AI",
-            "blurb": "Meeting transcripts that tag decisions and follow-ups, using language models as the main feature.",
-            "model": "grok-4.7 (fixture)"
-          }
-        }
-      ],
-      "Design": [
-        {
-          "position": 4,
-          "launch": {
-            "id": "fixture-lumen-palette",
-            "name": "Lumen Palette",
-            "tagline": "A shared color system that stays in sync with your design files",
-            "url": "https://example.com/producthunt/lumen-palette",
-            "slug": "lumen-palette",
-            "description": "Lumen Palette lets a team publish a living color system and pull the same tokens into Figma and code, so palettes do not drift between mockups and the product.",
-            "website": "https://example.com/lumen-palette",
-            "votes_count": 118,
-            "comments_count": 16,
-            "daily_rank": 4,
-            "created_at": "2026-01-15T08:30:00-08:00",
-            "topics": [
-              "Design",
-              "Design Tools"
-            ],
-            "makers": [
-              {
-                "name": "Elena Vos",
-                "username": "elenavos-sample",
-                "headline": "Independent maker",
-                "url": "https://example.com/makers/elenavos-sample"
-              }
-            ],
-            "hunter_name": "Elena Vos",
-            "hunter_username": "elenavos-sample"
-          },
-          "classification": {
-            "category": "Design",
-            "blurb": "A living color system that stays in sync across design files and code, which is core design-ops work.",
-            "model": "grok-4.7 (fixture)"
-          }
-        },
-        {
-          "position": 7,
-          "launch": {
-            "id": "fixture-paperplane-boards",
-            "name": "Paperplane Boards",
-            "tagline": "Moodboards that stay linked to the files you are actually designing",
-            "url": "https://example.com/producthunt/paperplane-boards",
-            "slug": "paperplane-boards",
-            "description": "Paperplane Boards is a moodboard tool that keeps references, screenshots, and live file links on one board so design feedback points at the same set of images.",
-            "website": "https://example.com/paperplane-boards",
-            "votes_count": 91,
-            "comments_count": 11,
-            "daily_rank": 7,
-            "created_at": "2026-01-15T09:22:00-08:00",
-            "topics": [
-              "Design",
-              "Collaboration"
-            ],
-            "makers": [
-              {
-                "name": "Theo Barre",
-                "username": "theobarre-sample",
-                "headline": "Independent maker",
-                "url": "https://example.com/makers/theobarre-sample"
-              }
-            ],
-            "hunter_name": "Theo Barre",
-            "hunter_username": "theobarre-sample"
-          },
-          "classification": {
-            "category": "Design",
-            "blurb": "A moodboard tool that keeps references linked to live design files, built for visual design collaboration.",
+            "blurb": "A calmer shared week view with focus blocks and async updates, aimed at teams who want fewer meetings.",
             "model": "grok-4.7 (fixture)"
           }
         }
@@ -632,7 +607,10 @@
           },
           "classification": {
             "category": "Developer Tools",
-            "blurb": "A terminal log viewer that lines up timestamps and errors, which is a classic developer-tool job.",
+            "categories": [
+              "Developer Tools"
+            ],
+            "blurb": "A terminal log viewer that lines up timestamps and errors, which is a classic Developer Tools job.",
             "model": "grok-4.7 (fixture)"
           }
         },
@@ -667,79 +645,88 @@
           },
           "classification": {
             "category": "Developer Tools",
+            "categories": [
+              "Developer Tools"
+            ],
             "blurb": "A webhook debugger with one-click replay, which is infrastructure work for people shipping APIs.",
             "model": "grok-4.7 (fixture)"
           }
         }
       ],
-      "Productivity": [
+      "Design": [
         {
-          "position": 1,
+          "position": 4,
           "launch": {
-            "id": "fixture-northstar-inbox",
-            "name": "Northstar Inbox",
-            "tagline": "A focused email client that turns your inbox into a daily briefing",
-            "url": "https://example.com/producthunt/northstar-inbox",
-            "slug": "northstar-inbox",
-            "description": "Northstar Inbox groups overnight mail into a short morning brief, then hides the rest until you choose to dig in. Built for people who want email to stay useful without taking over the day.",
-            "website": "https://example.com/northstar-inbox",
-            "votes_count": 214,
-            "comments_count": 37,
-            "daily_rank": 1,
-            "created_at": "2026-01-15T08:12:00-08:00",
+            "id": "fixture-lumen-palette",
+            "name": "Lumen Palette",
+            "tagline": "A shared color system that stays in sync with your design files",
+            "url": "https://example.com/producthunt/lumen-palette",
+            "slug": "lumen-palette",
+            "description": "Lumen Palette lets a team publish a living color system and pull the same tokens into Figma and code, so palettes do not drift between mockups and the product.",
+            "website": "https://example.com/lumen-palette",
+            "votes_count": 118,
+            "comments_count": 16,
+            "daily_rank": 4,
+            "created_at": "2026-01-15T08:30:00-08:00",
             "topics": [
-              "Email",
-              "Productivity"
+              "Design Tools",
+              "Color"
             ],
             "makers": [
               {
-                "name": "Jordan Lee",
-                "username": "jordanlee-sample",
+                "name": "Elena Vos",
+                "username": "elenavos-sample",
                 "headline": "Independent maker",
-                "url": "https://example.com/makers/jordanlee-sample"
+                "url": "https://example.com/makers/elenavos-sample"
               }
             ],
-            "hunter_name": "Jordan Lee",
-            "hunter_username": "jordanlee-sample"
+            "hunter_name": "Elena Vos",
+            "hunter_username": "elenavos-sample"
           },
           "classification": {
-            "category": "Productivity",
-            "blurb": "An email client that collapses overnight mail into a morning brief, so it belongs with tools that cut daily busywork.",
+            "category": "Design",
+            "categories": [
+              "Design"
+            ],
+            "blurb": "A living color system that stays in sync across design files and code, which is core design-ops work.",
             "model": "grok-4.7 (fixture)"
           }
         },
         {
-          "position": 3,
+          "position": 7,
           "launch": {
-            "id": "fixture-meadow-calendar",
-            "name": "Meadow Calendar",
-            "tagline": "A calm shared calendar for small teams who hate status meetings",
-            "url": "https://example.com/producthunt/meadow-calendar",
-            "slug": "meadow-calendar",
-            "description": "Meadow Calendar is a shared week view with light work blocks instead of back-to-back meetings. Teams can mark focus time, drop async updates on a day, and keep the calendar readable.",
-            "website": "https://example.com/meadow-calendar",
-            "votes_count": 121,
-            "comments_count": 18,
-            "daily_rank": 3,
-            "created_at": "2026-01-15T09:05:00-08:00",
+            "id": "fixture-paperplane-boards",
+            "name": "Paperplane Boards",
+            "tagline": "Moodboards that stay linked to the files you are actually designing",
+            "url": "https://example.com/producthunt/paperplane-boards",
+            "slug": "paperplane-boards",
+            "description": "Paperplane Boards is a moodboard tool that keeps references, screenshots, and live file links on one board so design feedback points at the same set of images.",
+            "website": "https://example.com/paperplane-boards",
+            "votes_count": 91,
+            "comments_count": 11,
+            "daily_rank": 7,
+            "created_at": "2026-01-15T09:22:00-08:00",
             "topics": [
-              "Calendar",
-              "Remote Work"
+              "Design Tools",
+              "Collaboration"
             ],
             "makers": [
               {
-                "name": "Priya Raman",
-                "username": "priyaraman-sample",
+                "name": "Theo Barre",
+                "username": "theobarre-sample",
                 "headline": "Independent maker",
-                "url": "https://example.com/makers/priyaraman-sample"
+                "url": "https://example.com/makers/theobarre-sample"
               }
             ],
-            "hunter_name": "Priya Raman",
-            "hunter_username": "priyaraman-sample"
+            "hunter_name": "Theo Barre",
+            "hunter_username": "theobarre-sample"
           },
           "classification": {
-            "category": "Productivity",
-            "blurb": "A calmer shared week view with focus blocks and async updates, aimed at teams who want fewer meetings.",
+            "category": "Design",
+            "categories": [
+              "Design"
+            ],
+            "blurb": "A moodboard tool that keeps references linked to live design files, built for visual design collaboration.",
             "model": "grok-4.7 (fixture)"
           }
         }
@@ -761,7 +748,8 @@
             "created_at": "2026-01-15T07:55:00-08:00",
             "topics": [
               "Marketing",
-              "Writing"
+              "Writing",
+              "Copywriting"
             ],
             "makers": [
               {
@@ -776,19 +764,139 @@
           },
           "classification": {
             "category": "Marketing",
-            "blurb": "A launch-page copy helper that turns a brief into headlines and sections, so it sits with marketing tools.",
+            "categories": [
+              "Marketing"
+            ],
+            "blurb": "A launch-page copy helper that turns a brief into headlines and sections, so it sits with Marketing tools.",
+            "model": "grok-4.7 (fixture)"
+          }
+        }
+      ],
+      "AI": [
+        {
+          "position": 6,
+          "launch": {
+            "id": "fixture-driftline-models",
+            "name": "Driftline Models",
+            "tagline": "Small on-device models you can actually ship in a mobile app",
+            "url": "https://example.com/producthunt/driftline-models",
+            "slug": "driftline-models",
+            "description": "Driftline Models packages compact on-device models with a simple runtime so a mobile app can classify or summarize text without sending data to a server.",
+            "website": "https://example.com/driftline-models",
+            "votes_count": 98,
+            "comments_count": 19,
+            "daily_rank": 6,
+            "created_at": "2026-01-15T06:48:00-08:00",
+            "topics": [
+              "Artificial Intelligence",
+              "Machine Learning",
+              "Developer Tools"
+            ],
+            "makers": [
+              {
+                "name": "Mina Cho",
+                "username": "minacho-sample",
+                "headline": "Independent maker",
+                "url": "https://example.com/makers/minacho-sample"
+              }
+            ],
+            "hunter_name": "Mina Cho",
+            "hunter_username": "minacho-sample"
+          },
+          "classification": {
+            "category": "AI",
+            "categories": [
+              "AI"
+            ],
+            "blurb": "A runtime for small on-device models in mobile apps, grouped under AI from its Artificial Intelligence and Machine Learning topics.",
+            "model": "grok-4.7 (fixture)"
+          }
+        },
+        {
+          "position": 8,
+          "launch": {
+            "id": "fixture-quilt-agents",
+            "name": "Quilt Agents",
+            "tagline": "Research agents that leave a readable trail of sources",
+            "url": "https://example.com/producthunt/quilt-agents",
+            "slug": "quilt-agents",
+            "description": "Quilt Agents runs a research pass over a question and returns a short brief with the sources it used, so you can see how an answer was put together.",
+            "website": "https://example.com/quilt-agents",
+            "votes_count": 84,
+            "comments_count": 15,
+            "daily_rank": 8,
+            "created_at": "2026-01-15T08:05:00-08:00",
+            "topics": [
+              "Artificial Intelligence",
+              "AI Agents"
+            ],
+            "makers": [
+              {
+                "name": "Amelia Hart",
+                "username": "ameliahart-sample",
+                "headline": "Independent maker",
+                "url": "https://example.com/makers/ameliahart-sample"
+              }
+            ],
+            "hunter_name": "Amelia Hart",
+            "hunter_username": "ameliahart-sample"
+          },
+          "classification": {
+            "category": "AI",
+            "categories": [
+              "AI"
+            ],
+            "blurb": "Research agents that return a brief with sources, filed under AI from its Artificial Intelligence and AI Agents topics.",
+            "model": "grok-4.7 (fixture)"
+          }
+        },
+        {
+          "position": 10,
+          "launch": {
+            "id": "fixture-wren-transcripts",
+            "name": "Wren Transcripts",
+            "tagline": "Meeting transcripts that tag decisions and follow-ups as they appear",
+            "url": "https://example.com/producthunt/wren-transcripts",
+            "slug": "wren-transcripts",
+            "description": "Wren Transcripts turns a recorded meeting into a transcript and flags decisions and follow-ups so the notes stay useful after the call ends.",
+            "website": "https://example.com/wren-transcripts",
+            "votes_count": 71,
+            "comments_count": 12,
+            "daily_rank": 10,
+            "created_at": "2026-01-15T09:40:00-08:00",
+            "topics": [
+              "Artificial Intelligence",
+              "Meetings",
+              "Productivity"
+            ],
+            "makers": [
+              {
+                "name": "Lucia Perez",
+                "username": "luciaperez-sample",
+                "headline": "Independent maker",
+                "url": "https://example.com/makers/luciaperez-sample"
+              }
+            ],
+            "hunter_name": "Lucia Perez",
+            "hunter_username": "luciaperez-sample"
+          },
+          "classification": {
+            "category": "AI",
+            "categories": [
+              "AI"
+            ],
+            "blurb": "Meeting transcripts that tag decisions and follow-ups, grouped under AI from its Artificial Intelligence topic.",
             "model": "grok-4.7 (fixture)"
           }
         }
       ]
     },
     "category_counts": {
-      "AI": 3,
-      "Design": 2,
-      "Developer Tools": 2,
       "Productivity": 2,
+      "Developer Tools": 2,
+      "Design": 2,
       "Marketing": 1,
-      "Other": 0
+      "AI": 3
     },
     "attribution": "Launch data from Product Hunt (https://www.producthunt.com/). This project is for personal, non-commercial use and is not affiliated with Product Hunt.",
     "attribution_url": "https://www.producthunt.com/"

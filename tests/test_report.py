@@ -3,9 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ph_launch_radar.config import ATTRIBUTION_LINE, ATTRIBUTION_MARKDOWN, DEFAULT_CATEGORIES, PRODUCT_HUNT_HOME
+from ph_launch_radar.config import ATTRIBUTION_LINE, ATTRIBUTION_MARKDOWN, PRODUCT_HUNT_HOME
 from ph_launch_radar.history import TrendSummary
-from ph_launch_radar.models import Classification, ClassifiedLaunch, Launch, Maker, RadarReport
+from ph_launch_radar.models import Classification, ClassifiedLaunch, Launch, Maker, RadarReport, TopicGroup
 from ph_launch_radar.report import (
     SAMPLE_BANNER,
     render_json,
@@ -15,8 +15,17 @@ from ph_launch_radar.report import (
 )
 
 
-def _item(position: int, name: str, category: str, votes: int, blurb: str) -> ClassifiedLaunch:
+def _item(
+    position: int,
+    name: str,
+    category: str,
+    votes: int,
+    blurb: str,
+    topics: tuple[str, ...] | None = None,
+    categories: tuple[str, ...] | None = None,
+) -> ClassifiedLaunch:
     slug = name.lower().replace(" ", "-")
+    assigned = categories or (category,)
     return ClassifiedLaunch(
         position=position,
         launch=Launch(
@@ -28,10 +37,10 @@ def _item(position: int, name: str, category: str, votes: int, blurb: str) -> Cl
             votes_count=votes,
             comments_count=3,
             daily_rank=position,
-            topics=(category,),
+            topics=topics or (category,),
             makers=(Maker(name="Jordan Lee", username="jordanlee-sample"),),
         ),
-        classification=Classification(category=category, blurb=blurb, model="grok-4.7 (fixture)"),
+        classification=Classification(categories=assigned, blurb=blurb, model="grok-4.7 (fixture)"),
     )
 
 
@@ -53,8 +62,15 @@ def _report(*, dry_run: bool = True) -> RadarReport:
         model="grok-4.7 (fixture)",
         dry_run=dry_run,
         sample_data=dry_run,
-        categories=DEFAULT_CATEGORIES,
+        categories=("Productivity", "Developer Tools", "Design", "Marketing"),
+        category_groups=(
+            TopicGroup("Productivity", ("Email", "Productivity")),
+            TopicGroup("Developer Tools", ("Developer Tools",)),
+            TopicGroup("Design", ("Design Tools",)),
+            TopicGroup("Marketing", ("Marketing",)),
+        ),
         per_category=3,
+        max_categories=1,
         launches=launches,
         notes=("SAMPLE DATA: not real launches.",),
     )
@@ -67,10 +83,12 @@ class ReportTests(unittest.TestCase):
         self.assertIn("not real product hunt launches", text.lower())
         self.assertIn("Today's top 10", text)
         self.assertIn("Top 3 by category", text)
+        self.assertIn("Topic groups", text)
         self.assertIn("### Productivity", text)
         self.assertIn("Northstar Inbox", text)
         self.assertIn("PH #1", text)
         self.assertIn("PH #3", text)
+        self.assertIn("topics:", text)
         self.assertIn(ATTRIBUTION_MARKDOWN, text)
         self.assertIn(PRODUCT_HUNT_HOME, text)
         self.assertNotIn("outreach", text.lower())
@@ -80,7 +98,7 @@ class ReportTests(unittest.TestCase):
     def test_category_section_keeps_ph_order_and_caps_at_three(self) -> None:
         report = _report()
         # Add a fourth Productivity product at PH #6; only top 3 in the category should show.
-        extra = _item(6, "Oak Standups", "Productivity", 75, "Async stand-ups rolled into a digest.")
+        extra = _item(6, "Oak Standups", "Productivity", 75, "Async stand-ups rolled into a digest.", topics=("Productivity", "Remote Work"))
         report.launches.append(extra)
         text = render_markdown(report)
         prod = text.split("### Productivity", 1)[1].split("###", 1)[0]
@@ -100,6 +118,8 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(payload["attribution_url"], PRODUCT_HUNT_HOME)
         self.assertIn("Productivity", payload["by_category"])
         self.assertEqual(payload["category_counts"]["Productivity"], 2)
+        self.assertTrue(payload["category_groups"])
+        self.assertIn("topics", payload["launches"][0]["launch"])
         blob = json.dumps(payload)
         self.assertNotIn("interest" + "_score", blob)
         self.assertNotIn("outreach" + "_note", blob)
@@ -114,7 +134,7 @@ class ReportTests(unittest.TestCase):
             start="2026-01-14",
             end="2026-01-15",
             days=2,
-            categories=DEFAULT_CATEGORIES,
+            categories=("AI", "Design"),
             counts={"AI": {"2026-01-14": 2, "2026-01-15": 3}, "Design": {"2026-01-14": 2, "2026-01-15": 2}},
             sample_data=True,
         )

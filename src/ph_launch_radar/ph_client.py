@@ -29,7 +29,7 @@ query DailyLaunches($after: DateTime, $before: DateTime, $first: Int, $cursor: S
         commentsCount
         dailyRank
         createdAt
-        topics(first: 8) {
+        topics(first: 10) {
           edges {
             node {
               name

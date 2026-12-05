@@ -1,4 +1,4 @@
-"""Orchestrate a Product Hunt pull and Grok classification into a daily digest."""
+"""Orchestrate a Product Hunt pull and Grok topic grouping into a daily digest."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from datetime import date
 from pathlib import Path
 
 from ph_launch_radar.config import (
-    DEFAULT_CATEGORIES,
     DEFAULT_LIMIT,
+    DEFAULT_MAX_CATEGORIES,
     DEFAULT_MODEL,
     DEFAULT_ORDER,
     DEFAULT_PER_CATEGORY,
@@ -18,17 +18,18 @@ from ph_launch_radar.dates import ph_day_window_iso
 from ph_launch_radar.fixtures import (
     fixture_meta,
     latest_fixture_date,
-    load_fixture_classifications,
+    load_fixture_day_classification,
     load_fixture_days,
     load_fixture_launches,
 )
-from ph_launch_radar.grok_client import GrokClient
-from ph_launch_radar.models import ClassifiedLaunch, Classification, Launch, RadarReport
+from ph_launch_radar.grok_client import DayClassification, GrokClient
+from ph_launch_radar.models import ClassifiedLaunch, Launch, RadarReport, TopicGroup
 from ph_launch_radar.ph_client import ProductHuntClient
 
 SAMPLE_NOTES = (
     "SAMPLE DATA: fixture products and mocked Grok classifications. Not real Product Hunt launches.",
     "No Product Hunt or xAI API calls were made.",
+    "Categories are derived from invented Product Hunt-style topics, then merged into readable groups.",
 )
 
 
@@ -38,6 +39,28 @@ def assign_positions(launches: list[Launch]) -> list[tuple[int, Launch]]:
     if items and all(item.daily_rank is not None for item in items):
         items.sort(key=lambda item: (item.daily_rank or 0, -item.votes_count, item.name.lower()))
     return list(enumerate(items, start=1))
+
+
+def order_categories(
+    groups: tuple[TopicGroup, ...],
+    classified: list[ClassifiedLaunch],
+) -> tuple[str, ...]:
+    """Order category names by the best Product Hunt position among their products."""
+
+    def best_position(category: str) -> int:
+        positions = [
+            item.position
+            for item in classified
+            if category in item.classification.categories
+        ]
+        return min(positions) if positions else 10**9
+
+    names = [group.category for group in groups]
+    for item in classified:
+        for category in item.classification.categories:
+            if category not in names:
+                names.append(category)
+    return tuple(sorted(names, key=lambda name: (best_position(name), name.casefold())))
 
 
 def resolve_dry_run_dates(
@@ -75,6 +98,7 @@ def build_report(
     order: str = DEFAULT_ORDER,
     categories: tuple[str, ...] | None = None,
     per_category: int = DEFAULT_PER_CATEGORY,
+    max_categories: int | None = None,
     fixtures_dir: Path | None = None,
     ph_client: ProductHuntClient | None = None,
     grok_client: GrokClient | None = None,
@@ -86,7 +110,14 @@ def build_report(
 
     posted_after, posted_before = ph_day_window_iso(day)
     resolved_model = model or (settings.xai_model if settings else DEFAULT_MODEL)
-    resolved_categories = categories or (settings.categories if settings else DEFAULT_CATEGORIES)
+    override = categories if categories is not None else (settings.categories if settings else None)
+    resolved_max = (
+        max_categories
+        if max_categories is not None
+        else (settings.max_categories if settings else DEFAULT_MAX_CATEGORIES)
+    )
+    if resolved_max < 1:
+        raise ValueError("max_categories must be at least 1")
 
     if dry_run:
         return _dry_run_report(
@@ -96,8 +127,9 @@ def build_report(
             posted_before,
             resolved_model,
             order,
-            resolved_categories,
+            override,
             per_category,
+            resolved_max,
             fixtures_dir,
         )
 
@@ -112,7 +144,6 @@ def build_report(
         api_key=settings.xai_api_key or "",
         model=resolved_model,
         api_base=settings.xai_api_base,
-        categories=resolved_categories,
     )
 
     launches = ph.fetch_launches(
@@ -121,17 +152,13 @@ def build_report(
         limit=limit,
         order=order,
     )
-    classified = [
-        ClassifiedLaunch(
-            position=position,
-            launch=item,
-            classification=grok.classify_launch(item),
-        )
-        for position, item in assign_positions(launches)
-    ]
-    return RadarReport(
-        date=day.isoformat(),
-        timezone=PH_TIMEZONE,
+    day_result = grok.classify_day(
+        launches,
+        max_categories=resolved_max,
+        override_categories=override,
+    )
+    return _assemble_report(
+        day=day,
         posted_after=posted_after,
         posted_before=posted_before,
         limit=limit,
@@ -139,10 +166,12 @@ def build_report(
         model=resolved_model,
         dry_run=False,
         sample_data=False,
-        categories=resolved_categories,
+        override=override,
         per_category=per_category,
-        launches=classified,
-        notes=("Categories and blurbs were produced by the Grok API (xAI Chat Completions).",),
+        max_categories=resolved_max,
+        positioned=assign_positions(launches),
+        day_result=day_result,
+        notes=("Categories were derived from Product Hunt topics and normalized by the Grok API (xAI Chat Completions).",),
     )
 
 
@@ -153,34 +182,22 @@ def _dry_run_report(
     posted_before: str,
     model: str,
     order: str,
-    categories: tuple[str, ...],
+    override: tuple[str, ...] | None,
     per_category: int,
+    max_categories: int,
     fixtures_dir: Path | None,
 ) -> RadarReport:
     available = load_fixture_days(fixtures_dir)
     launches = load_fixture_launches(fixtures_dir, day=day.isoformat())[:limit]
-    classifications = load_fixture_classifications(fixtures_dir)
+    day_result = load_fixture_day_classification(
+        fixtures_dir,
+        day=day.isoformat(),
+        launches=launches,
+        max_categories=max_categories,
+        override_categories=override,
+        model=f"{model} (fixture)",
+    )
     meta = fixture_meta(fixtures_dir)
-    classified: list[ClassifiedLaunch] = []
-    missing: list[str] = []
-    for position, launch in assign_positions(launches):
-        item = classifications.get(launch.id)
-        if item is None:
-            missing.append(launch.id)
-            continue
-        classified.append(
-            ClassifiedLaunch(
-                position=position,
-                launch=launch,
-                classification=Classification(
-                    category=item.category,
-                    blurb=item.blurb,
-                    model=f"{model} (fixture)",
-                ),
-            )
-        )
-    if missing:
-        raise KeyError(f"Fixture classifications missing for launch id(s): {', '.join(missing)}")
 
     notes = list(SAMPLE_NOTES)
     if day.isoformat() not in available:
@@ -191,10 +208,15 @@ def _dry_run_report(
     sample_dates = meta.get("sample_dates") or []
     if sample_dates:
         notes.append("Built-in sample days: " + ", ".join(sample_dates) + ".")
+    if override:
+        notes.append("An optional --categories override was applied to the fixture grouping.")
+    if max_categories > 1:
+        notes.append(
+            f"Products may appear in up to {max_categories} categories when their Product Hunt topics span groups."
+        )
 
-    return RadarReport(
-        date=day.isoformat(),
-        timezone=PH_TIMEZONE,
+    return _assemble_report(
+        day=day,
         posted_after=posted_after,
         posted_before=posted_before,
         limit=limit,
@@ -202,8 +224,59 @@ def _dry_run_report(
         model=f"{model} (fixture)",
         dry_run=True,
         sample_data=True,
-        categories=categories,
+        override=override,
         per_category=per_category,
-        launches=classified,
+        max_categories=max_categories,
+        positioned=assign_positions(launches),
+        day_result=day_result,
         notes=tuple(notes),
+    )
+
+
+def _assemble_report(
+    *,
+    day: date,
+    posted_after: str,
+    posted_before: str,
+    limit: int,
+    order: str,
+    model: str,
+    dry_run: bool,
+    sample_data: bool,
+    override: tuple[str, ...] | None,
+    per_category: int,
+    max_categories: int,
+    positioned: list[tuple[int, Launch]],
+    day_result: DayClassification,
+    notes: tuple[str, ...],
+) -> RadarReport:
+    classified: list[ClassifiedLaunch] = []
+    missing: list[str] = []
+    for position, launch in positioned:
+        item = day_result.products.get(launch.id)
+        if item is None:
+            missing.append(launch.id)
+            continue
+        classified.append(ClassifiedLaunch(position=position, launch=launch, classification=item))
+    if missing:
+        raise KeyError(f"Classifications missing for launch id(s): {', '.join(missing)}")
+
+    categories = order_categories(day_result.groups, classified)
+    return RadarReport(
+        date=day.isoformat(),
+        timezone=PH_TIMEZONE,
+        posted_after=posted_after,
+        posted_before=posted_before,
+        limit=limit,
+        order=order,
+        model=model,
+        dry_run=dry_run,
+        sample_data=sample_data,
+        categories=categories,
+        category_groups=day_result.groups,
+        per_category=per_category,
+        max_categories=max_categories,
+        override_categories=override,
+        launches=classified,
+        notes=notes,
     )

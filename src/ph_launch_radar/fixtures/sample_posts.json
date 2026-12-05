@@ -1,6 +1,6 @@
 {
   "sample_data": true,
-  "disclaimer": "SAMPLE DATA \u2014 invented fixture products for offline demos. These are not real Product Hunt launches.",
+  "disclaimer": "SAMPLE DATA \u2014 invented fixture products for offline demos. These are not real Product Hunt launches. Topic names follow common Product Hunt topic labels, but the products themselves are fictional.",
   "days": [
     {
       "date": "2026-01-14",
@@ -99,7 +99,7 @@
             "edges": [
               {
                 "node": {
-                  "name": "Design"
+                  "name": "Design Tools"
                 }
               },
               {
@@ -216,12 +216,17 @@
             "edges": [
               {
                 "node": {
-                  "name": "Design"
+                  "name": "Design Tools"
                 }
               },
               {
                 "node": {
                   "name": "Design Systems"
+                }
+              },
+              {
+                "node": {
+                  "name": "Developer Tools"
                 }
               }
             ]
@@ -261,6 +266,11 @@
               {
                 "node": {
                   "name": "Search"
+                }
+              },
+              {
+                "node": {
+                  "name": "Productivity"
                 }
               }
             ]
@@ -501,6 +511,11 @@
                 "node": {
                   "name": "Remote Work"
                 }
+              },
+              {
+                "node": {
+                  "name": "Productivity"
+                }
               }
             ]
           },
@@ -533,12 +548,12 @@
             "edges": [
               {
                 "node": {
-                  "name": "Design"
+                  "name": "Design Tools"
                 }
               },
               {
                 "node": {
-                  "name": "Design Tools"
+                  "name": "Color"
                 }
               }
             ]
@@ -579,6 +594,11 @@
                 "node": {
                   "name": "Writing"
                 }
+              },
+              {
+                "node": {
+                  "name": "Copywriting"
+                }
               }
             ]
           },
@@ -616,7 +636,12 @@
               },
               {
                 "node": {
-                  "name": "Mobile"
+                  "name": "Machine Learning"
+                }
+              },
+              {
+                "node": {
+                  "name": "Developer Tools"
                 }
               }
             ]
@@ -650,7 +675,7 @@
             "edges": [
               {
                 "node": {
-                  "name": "Design"
+                  "name": "Design Tools"
                 }
               },
               {
@@ -694,7 +719,7 @@
               },
               {
                 "node": {
-                  "name": "Research"
+                  "name": "AI Agents"
                 }
               }
             ]
@@ -773,6 +798,11 @@
               {
                 "node": {
                   "name": "Meetings"
+                }
+              },
+              {
+                "node": {
+                  "name": "Productivity"
                 }
               }
             ]

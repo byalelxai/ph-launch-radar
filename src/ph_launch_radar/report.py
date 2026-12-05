@@ -50,13 +50,38 @@ def render_markdown(
     lines.extend(["## Today's top 10" if report.limit == 10 else f"## Today's top {report.limit}", ""])
     lines.extend([_top_table(ranked), ""])
 
+    if report.category_groups:
+        lines.extend(["## Topic groups", ""])
+        if report.override_categories:
+            lines.append(
+                "Product Hunt topics were mapped onto an optional override list: "
+                + ", ".join(report.override_categories)
+                + "."
+            )
+        else:
+            lines.append(
+                "Grok merged the day's official Product Hunt topics into these readable groups."
+            )
+        lines.append("")
+        for group in report.category_groups:
+            topic_list = ", ".join(group.topics) if group.topics else "(none)"
+            lines.append(f"- **{group.category}:** {topic_list}")
+        lines.append("")
+
+    extra = ""
+    if report.max_categories > 1:
+        extra = (
+            f" A product may appear in up to {report.max_categories} categories "
+            "when its Product Hunt topics span more than one group."
+        )
     lines.extend(
         [
             f"## Top {report.per_category} by category",
             "",
             "Only categories that appear in this day's list are shown. "
             "Within each category, products are ordered by their Product Hunt position. "
-            f"Up to {report.per_category} are listed.",
+            f"Up to {report.per_category} are listed."
+            + extra,
             "",
         ]
     )
@@ -145,11 +170,17 @@ def resolve_output_paths(out: str | None, fmt: str) -> list[Path] | None:
 
 def _meta_lines(report: RadarReport) -> list[str]:
     scope = f"Top {report.limit} by {report.order.lower()}"
+    if report.override_categories:
+        source = "optional override list, mapped from Product Hunt topics"
+    else:
+        source = "derived from Product Hunt topics, normalized by Grok"
+    categories = ", ".join(report.categories) or "(none)"
     return [
         f"- **Day:** {report.date} ({report.timezone})",
         f"- **Window:** `{report.posted_after}` → `{report.posted_before}`",
         f"- **Scope:** {scope} ({len(report.launches)} launches)",
-        f"- **Categories:** {', '.join(report.categories)}",
+        f"- **Categories:** {categories} ({source})",
+        f"- **Max categories per product:** {report.max_categories}",
         f"- **Grok model:** `{report.model}`",
         f"- **Mode:** {'dry-run (fixtures, no API calls)' if report.dry_run else 'live APIs'}",
         "",
@@ -157,12 +188,15 @@ def _meta_lines(report: RadarReport) -> list[str]:
 
 
 def _top_table(items: list[ClassifiedLaunch]) -> str:
-    rows = ["| # | Product | Votes | Category | Tagline |", "| ---: | --- | ---: | --- | --- |"]
+    rows = [
+        "| # | Product | Votes | Category | Topics | Tagline |",
+        "| ---: | --- | ---: | --- | --- | --- |",
+    ]
     for item in items:
         launch = item.launch
         name = _md_link(launch.name, launch.url)
         rows.append(
-            f"| {item.position} | {name} | {launch.votes_count} | {_cell(item.classification.category)} | {_cell(launch.tagline)} |"
+            f"| {item.position} | {name} | {launch.votes_count} | {_cell(_category_label(item))} | {_cell(_topics_label(launch.topics))} | {_cell(launch.tagline)} |"
         )
     return "\n".join(rows)
 
@@ -170,10 +204,23 @@ def _top_table(items: list[ClassifiedLaunch]) -> str:
 def _category_line(index: int, item: ClassifiedLaunch) -> str:
     launch = item.launch
     name = _md_link(launch.name, launch.url)
+    topics = _topics_label(launch.topics)
+    topic_bit = f"; topics: {topics}" if topics else ""
     return (
-        f"{index}. {name} (PH #{item.position}, {launch.votes_count} votes) — "
+        f"{index}. {name} (PH #{item.position}, {launch.votes_count} votes{topic_bit}) — "
         f"{item.classification.blurb}"
     )
+
+
+def _category_label(item: ClassifiedLaunch) -> str:
+    cats = item.classification.categories
+    if len(cats) > 1:
+        return f"{cats[0]} (+{', '.join(cats[1:])})"
+    return item.classification.category
+
+
+def _topics_label(topics: tuple[str, ...]) -> str:
+    return ", ".join(topics)
 
 
 def _trends_section(trends: TrendSummary) -> list[str]:
@@ -189,7 +236,7 @@ def _trends_section(trends: TrendSummary) -> list[str]:
     return [
         "## Category trends",
         "",
-        "How many of each day's top list landed in each category.",
+        "How many of each day's top list landed in each category. Category names come from that day's Product Hunt topics (normalized). A product counted in two categories is counted in both.",
         "",
         *rows,
         "",

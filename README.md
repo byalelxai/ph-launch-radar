@@ -1,26 +1,32 @@
 # Product Hunt Launch Radar
 
-A small command-line tool that pulls a day's top [Product Hunt](https://www.producthunt.com/) launches through the official GraphQL API, then uses the [Grok API](https://docs.x.ai/) (xAI) to assign each one to a category. The result is a daily digest: the overall top 10, plus the top 3 products in each category.
+A small command-line tool that pulls a day's top [Product Hunt](https://www.producthunt.com/) launches through the official GraphQL API, then uses the [Grok API](https://docs.x.ai/) (xAI) to turn each post's official Product Hunt topics into readable category groups. The result is a daily digest: the overall top 10, plus the top 3 products in each category.
 
-The goal is to follow Product Hunt day by day, by category — for example, the day's top AI products, top design products, and so on — rather than to score launches or draft outreach.
+The goal is to follow Product Hunt day by day, by category — using the tags already on the launches, rather than a pre-set list.
 
 This project is for personal, non-commercial use. See [Usage terms](#usage-terms).
 
 ## What it does
 
-1. Asks Product Hunt's GraphQL v2 API for the day's top launches (default: 10, ordered by votes). The day is measured in Pacific Time (`America/Los_Angeles`), which is how Product Hunt's daily leaderboard is scoped. If Product Hunt returns a `dailyRank` for every post, that rank is used for position.
-2. Sends each launch to Grok over xAI's OpenAI-compatible Chat Completions API (`https://api.x.ai/v1/chat/completions`) and asks for structured JSON: a category from a fixed list, and one short line on what the product is and why it fits that category.
+1. Asks Product Hunt's GraphQL v2 API for the day's top launches (default: 10, ordered by votes), including each post's `topics` connection. The day is measured in Pacific Time (`America/Los_Angeles`), which is how Product Hunt's daily leaderboard is scoped. If Product Hunt returns a `dailyRank` for every post, that rank is used for position.
+2. Sends the day's launches and their Product Hunt topics to Grok in **one** Chat Completions request (`https://api.x.ai/v1/chat/completions`) and asks for structured JSON:
+   - readable category groups, made by merging near-duplicate or overly granular topics (for example, `Artificial Intelligence` and `AI Agents` into `AI`)
+   - a primary category for each product, chosen from groups that contain that product's own topics
+   - one short line on what the product is and why the primary category fits
 3. Writes a Markdown and/or JSON digest:
-   - the overall top 10
+   - the overall top 10, with each product's original Product Hunt topics
+   - the topic groups Grok produced
    - up to 3 products per category, ordered by their Product Hunt position that day
 
-Default categories are `AI`, `Design`, `Developer Tools`, `Productivity`, `Marketing`, and `Other`. You can change the list with `--categories` or `PH_RADAR_CATEGORIES`.
+There is no default fixed category list. Categories come from that day's Product Hunt topics. You can optionally pass `--categories` or `PH_RADAR_CATEGORIES` if you want Grok to map topics onto your own labels (useful for keeping trend names stable).
 
-Optional: `--days N` walks backward from `--date`, saves each day as JSON, and adds a short category-trends table so you can compare how the top list split across categories over time.
+By default a product appears in one category. With `--max-categories 2`, it may also appear under a second group when its Product Hunt topics clearly span two groups.
+
+Optional: `--days N` walks backward from `--date`, saves each day as JSON, and adds a short category-trends table so you can compare how the top list split across categories over time. Trend labels come from each day's grouping, so they can vary unless you set an override list.
 
 ## Demo output
 
-The report in [`examples/`](examples/) was generated with `--dry-run`. It uses **invented fixture products and mocked Grok-style classifications**. Those products are **not real Product Hunt launches**. Live runs replace the fixtures with that day's actual top posts and with output from the Grok API.
+The report in [`examples/`](examples/) was generated with `--dry-run`. It uses **invented fixture products and mocked Grok-style classifications**. Those products are **not real Product Hunt launches**, even though the topic names look like ordinary Product Hunt topics. Live runs replace the fixtures with that day's actual top posts and with output from the Grok API.
 
 A dry-run digest is labeled up front:
 
@@ -29,17 +35,24 @@ A dry-run digest is labeled up front:
 
 > **SAMPLE DATA — this report was generated in dry-run / fixture mode. The products below are invented examples for offline demos. They are not real Product Hunt launches.**
 
+## Topic groups
+
+Grok merged the day's official Product Hunt topics into these readable groups.
+
+- **AI:** Artificial Intelligence, Machine Learning, AI Agents, Meetings
+- **Developer Tools:** Developer Tools, Command Line, APIs
+
 ## Today's top 10
 
-| # | Product | Votes | Category | Tagline |
-| ---: | --- | ---: | --- | --- |
-| 1 | Northstar Inbox | 214 | Productivity | A focused email client that turns your inbox into a daily briefing |
-| 2 | Claymore CLI | 167 | Developer Tools | Turn messy logs into a readable timeline in your terminal |
+| # | Product | Votes | Category | Topics | Tagline |
+| ---: | --- | ---: | --- | --- | --- |
+| 1 | Northstar Inbox | 214 | Productivity | Email, Productivity | A focused email client that turns your inbox into a daily briefing |
+| 8 | Quilt Agents | 84 | AI | Artificial Intelligence, AI Agents | Research agents that leave a readable trail of sources |
 
 ## Top 3 by category
 
-### Productivity
-1. [Northstar Inbox](https://example.com/producthunt/northstar-inbox) (PH #1, 214 votes) — An email client that collapses overnight mail into a morning brief, so it belongs with tools that cut daily busywork.
+### AI
+1. [Quilt Agents](https://example.com/producthunt/quilt-agents) (PH #8, 84 votes; topics: Artificial Intelligence, AI Agents) — Research agents that return a brief with sources, filed under AI from its Artificial Intelligence and AI Agents topics.
 
 Launch data from [Product Hunt](https://www.producthunt.com/). This project is for personal, non-commercial use and is not affiliated with Product Hunt.
 ```
@@ -53,14 +66,14 @@ A two-day dry-run with trends is in [examples/sample-trends.md](examples/sample-
 
 ## How Grok is used
 
-Each launch is sent as its own Chat Completions request.
+The day's top launches are sent together in one Chat Completions request, so topic merging stays consistent across the digest.
 
 - **Endpoint:** `POST https://api.x.ai/v1/chat/completions`
 - **Default model:** `grok-4.7` (override with `--model` or `XAI_MODEL`)
-- **Structured output:** `response_format` is a JSON Schema named `launch_classification`. If a server rejects that schema format with HTTP 400, the client retries once with `{ "type": "json_object" }`.
-- **What Grok returns for each product:**
-  - `category` — one label from the configured list
-  - `blurb` — one short line: what the product is, and why that category is the right bucket, based only on the Product Hunt fields
+- **Structured output:** `response_format` is a JSON Schema named `day_classification`. If a server rejects that schema format with HTTP 400, the client retries once with `{ "type": "json_object" }`.
+- **What Grok returns:**
+  - `groups` — category names plus the official Product Hunt topics that belong in each group. Invented topic names are dropped.
+  - `products` — for each launch, one or two categories grounded in that launch's own topics, and a short `blurb`
 
 The tool never sends your Product Hunt token to xAI, and never sends your xAI key to Product Hunt.
 
@@ -96,7 +109,8 @@ Copy [`.env.example`](.env.example) to `.env`. The `.env` file is gitignored. **
 | `XAI_API_KEY` | Yes | API key from [the xAI console](https://console.x.ai/) |
 | `PRODUCT_HUNT_TOKEN` | Yes | Your own developer token from a [Product Hunt API application](https://www.producthunt.com/v2/oauth/applications). A developer token is enough; you do not need the full OAuth user flow for public posts. |
 | `XAI_MODEL` | No | Defaults to `grok-4.7` |
-| `PH_RADAR_CATEGORIES` | No | Comma-separated category list. `Other` is added if you leave it out. |
+| `PH_RADAR_CATEGORIES` | No | Optional override list. If unset, categories are derived from Product Hunt topics. `Other` is added if you set a list and leave it out. |
+| `PH_RADAR_MAX_CATEGORIES` | No | How many categories a product may appear under (default: `1`). |
 | `XAI_API_BASE` | No | Defaults to `https://api.x.ai/v1` |
 | `PRODUCT_HUNT_API_URL` | No | Defaults to `https://api.producthunt.com/v2/api/graphql` |
 
@@ -114,10 +128,13 @@ ph-launch-radar
 # A specific day, Markdown + JSON
 ph-launch-radar --date 2026-12-05 --out digest --format both
 
+# Allow a product to appear in two categories when its topics span groups
+ph-launch-radar --max-categories 2
+
 # Two sample days plus a category-trends table (saves daily JSON)
 ph-launch-radar --dry-run --date 2026-01-15 --days 2 --history-dir history --out examples/sample-trends.md
 
-# Custom categories
+# Optional override list (otherwise categories come from that day's PH topics)
 ph-launch-radar --categories "AI,Design,Developer Tools,Productivity,Marketing,Other"
 ```
 
@@ -128,7 +145,8 @@ Useful flags:
 | `--date YYYY-MM-DD` | Product Hunt calendar day in Pacific Time. Defaults to today in that zone; dry-run defaults to the latest sample day. |
 | `--limit N` | How many of the day's top launches to include (default: 10). |
 | `--per-category N` | How many products to list in each category (default: 3). |
-| `--categories LIST` | Comma-separated category labels. |
+| `--categories LIST` | Optional override labels. By default, categories are derived from Product Hunt topics. |
+| `--max-categories N` | How many categories a product may appear under (default: 1). |
 | `--order VOTES\|RANKING\|NEWEST` | Product Hunt sort order (default: `VOTES`). |
 | `--days N` | Consecutive days ending on `--date`. When N is greater than 1, daily JSON is saved under `--history-dir` (default: `./history`) and the digest includes a trends table. |
 | `--history-dir DIR` | Where to save `YYYY-MM-DD.json` files. |
@@ -170,7 +188,7 @@ python3 -m unittest discover -s tests -v
 ```
 ph-launch-radar/
   src/ph_launch_radar/      # CLI and library
-    fixtures/               # Invented sample posts + mocked classifications
+    fixtures/               # Invented sample posts + mocked topic groupings
   examples/                 # Sample digests (labeled as sample data)
   tests/
   .env.example

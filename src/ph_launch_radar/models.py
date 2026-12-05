@@ -7,11 +7,12 @@ from typing import Any
 
 from ph_launch_radar.config import (
     ATTRIBUTION_LINE,
-    DEFAULT_CATEGORIES,
     DEFAULT_LIMIT,
+    DEFAULT_MAX_CATEGORIES,
     DEFAULT_ORDER,
     DEFAULT_PER_CATEGORY,
     PRODUCT_HUNT_HOME,
+    UNCATEGORIZED,
 )
 
 
@@ -50,13 +51,31 @@ class Launch:
 
 
 @dataclass(frozen=True)
-class Classification:
+class TopicGroup:
     category: str
+    topics: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"category": self.category, "topics": list(self.topics)}
+
+
+@dataclass(frozen=True)
+class Classification:
+    categories: tuple[str, ...]
     blurb: str
     model: str = ""
 
+    @property
+    def category(self) -> str:
+        return self.categories[0] if self.categories else UNCATEGORIZED
+
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        return {
+            "category": self.category,
+            "categories": list(self.categories),
+            "blurb": self.blurb,
+            "model": self.model,
+        }
 
 
 @dataclass(frozen=True)
@@ -84,8 +103,11 @@ class RadarReport:
     model: str = ""
     dry_run: bool = False
     sample_data: bool = False
-    categories: tuple[str, ...] = DEFAULT_CATEGORIES
+    categories: tuple[str, ...] = ()
+    category_groups: tuple[TopicGroup, ...] = ()
     per_category: int = DEFAULT_PER_CATEGORY
+    max_categories: int = DEFAULT_MAX_CATEGORIES
+    override_categories: tuple[str, ...] | None = None
     launches: list[ClassifiedLaunch] = field(default_factory=list)
     notes: tuple[str, ...] = ()
 
@@ -95,7 +117,11 @@ class RadarReport:
     def by_category(self) -> list[tuple[str, list[ClassifiedLaunch]]]:
         groups: list[tuple[str, list[ClassifiedLaunch]]] = []
         for category in self.categories:
-            items = [item for item in self.ranked() if item.classification.category == category]
+            items = [
+                item
+                for item in self.ranked()
+                if category in item.classification.categories
+            ]
             if items:
                 groups.append((category, items[: self.per_category]))
         return groups
@@ -103,8 +129,8 @@ class RadarReport:
     def category_counts(self) -> dict[str, int]:
         counts = {category: 0 for category in self.categories}
         for item in self.launches:
-            category = item.classification.category
-            counts[category] = counts.get(category, 0) + 1
+            for category in item.classification.categories:
+                counts[category] = counts.get(category, 0) + 1
         return counts
 
     def to_dict(self) -> dict[str, Any]:
@@ -119,7 +145,12 @@ class RadarReport:
             "dry_run": self.dry_run,
             "sample_data": self.sample_data,
             "categories": list(self.categories),
+            "category_groups": [group.to_dict() for group in self.category_groups],
             "per_category": self.per_category,
+            "max_categories": self.max_categories,
+            "override_categories": list(self.override_categories)
+            if self.override_categories
+            else None,
             "notes": list(self.notes),
             "count": len(self.launches),
             "launches": [item.to_dict() for item in self.ranked()],
