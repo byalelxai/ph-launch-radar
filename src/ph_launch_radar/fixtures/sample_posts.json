@@ -1,0 +1,97 @@
+{
+  "sample_data": true,
+  "sample_date": "2026-01-15",
+  "disclaimer": "SAMPLE DATA — invented fixture products for offline demos. These are not real Product Hunt launches.",
+  "posts": [
+    {
+      "id": "fixture-northstar-inbox",
+      "name": "Northstar Inbox",
+      "tagline": "A focused email client that turns your inbox into a daily briefing",
+      "description": "Northstar Inbox groups overnight mail into a short morning brief, then hides the rest until you choose to dig in. Built for people who want email to stay useful without taking over the day.",
+      "slug": "northstar-inbox",
+      "url": "https://example.com/producthunt/northstar-inbox",
+      "website": "https://example.com/northstar-inbox",
+      "votesCount": 214,
+      "commentsCount": 37,
+      "createdAt": "2026-01-15T08:12:00-08:00",
+      "topics": {
+        "edges": [
+          { "node": { "name": "Email" } },
+          { "node": { "name": "Productivity" } }
+        ]
+      },
+      "makers": [
+        {
+          "name": "Jordan Lee",
+          "username": "jordanlee-sample",
+          "headline": "Independent maker",
+          "url": "https://example.com/makers/jordanlee-sample"
+        }
+      ],
+      "user": {
+        "name": "Jordan Lee",
+        "username": "jordanlee-sample"
+      }
+    },
+    {
+      "id": "fixture-claymore-cli",
+      "name": "Claymore CLI",
+      "tagline": "Turn messy logs into a readable timeline in your terminal",
+      "description": "Claymore CLI tails JSON and plain-text logs, lines up timestamps, and highlights errors so you can follow a request across services without opening a browser.",
+      "slug": "claymore-cli",
+      "url": "https://example.com/producthunt/claymore-cli",
+      "website": "https://example.com/claymore-cli",
+      "votesCount": 167,
+      "commentsCount": 22,
+      "createdAt": "2026-01-15T07:41:00-08:00",
+      "topics": {
+        "edges": [
+          { "node": { "name": "Developer Tools" } },
+          { "node": { "name": "Command Line" } }
+        ]
+      },
+      "makers": [
+        {
+          "name": "Sam Okoye",
+          "username": "samokoye-sample",
+          "headline": "Software engineer",
+          "url": "https://example.com/makers/samokoye-sample"
+        }
+      ],
+      "user": {
+        "name": "Sam Okoye",
+        "username": "samokoye-sample"
+      }
+    },
+    {
+      "id": "fixture-meadow-calendar",
+      "name": "Meadow Calendar",
+      "tagline": "A calm shared calendar for small teams who hate status meetings",
+      "description": "Meadow Calendar is a shared week view with light work blocks instead of back-to-back meetings. Teams can mark focus time, drop async updates on a day, and keep the calendar readable.",
+      "slug": "meadow-calendar",
+      "url": "https://example.com/producthunt/meadow-calendar",
+      "website": "https://example.com/meadow-calendar",
+      "votesCount": 121,
+      "commentsCount": 18,
+      "createdAt": "2026-01-15T09:05:00-08:00",
+      "topics": {
+        "edges": [
+          { "node": { "name": "Calendar" } },
+          { "node": { "name": "Remote Work" } }
+        ]
+      },
+      "makers": [
+        {
+          "name": "Priya Raman",
+          "username": "priyaraman-sample",
+          "headline": "Designer and maker",
+          "url": "https://example.com/makers/priyaraman-sample"
+        }
+      ],
+      "user": {
+        "name": "Priya Raman",
+        "username": "priyaraman-sample"
+      }
+    }
+  ]
+}

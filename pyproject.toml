@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ph-launch-radar"
+version = "0.1.0"
+description = "Scan a day's Product Hunt launches and use the Grok API to categorize, score, summarize, and draft maker outreach."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Aleksandar Blazhev" }]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["product-hunt", "grok", "xai", "launches"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/byalelxai/ph-launch-radar"
+Source = "https://github.com/byalelxai/ph-launch-radar"
+
+[project.scripts]
+ph-launch-radar = "ph_launch_radar.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ph_launch_radar = ["fixtures/*.json"]
+
+[tool.setuptools.package-dir]
+"" = "src"

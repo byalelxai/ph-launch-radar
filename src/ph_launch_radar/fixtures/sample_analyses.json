@@ -1,0 +1,27 @@
+{
+  "sample_data": true,
+  "disclaimer": "SAMPLE DATA — mocked Grok-style analyses for offline demos. Not produced by a live Grok API call.",
+  "analyses": {
+    "fixture-northstar-inbox": {
+      "category": "Productivity",
+      "interest_score": 8,
+      "interest_reason": "A clear take on a crowded category: the morning brief is a concrete, memorable hook, and the pitch is easy to explain.",
+      "summary": "Northstar Inbox is an email client that collapses overnight mail into a short daily briefing and keeps the rest out of sight until you want it. It is aimed at people who need email without letting it run the day.",
+      "outreach_note": "Hi Jordan — the daily briefing idea is the part that stuck with me. Most email apps still start with a raw list, and hiding the rest until you choose to dig in feels like a more honest design. If you are taking launch-week questions, I would love to hear how you decided what belongs in the brief versus what stays tucked away."
+    },
+    "fixture-claymore-cli": {
+      "category": "Developer Tools",
+      "interest_score": 7,
+      "interest_reason": "A practical terminal tool with a sharp job-to-be-done. It will resonate with engineers, even if the category is competitive.",
+      "summary": "Claymore CLI turns messy JSON and plain-text logs into a readable timeline in the terminal, lining up timestamps and highlighting errors. It is built for developers who need to follow a request across services without leaving the shell.",
+      "outreach_note": "Hi Sam — Claymore CLI looks like the kind of tool I would actually keep in a terminal window. Following a request across services without opening a browser is a pain I know well. Curious how you are handling slightly-off timestamps when logs come from more than one machine."
+    },
+    "fixture-meadow-calendar": {
+      "category": "Productivity",
+      "interest_score": 6,
+      "interest_reason": "The anti-meeting positioning is clear and the shared week view is easy to picture, though shared calendars are a crowded field.",
+      "summary": "Meadow Calendar gives small teams a calmer shared week view, with focus blocks and async updates instead of a stack of status meetings. It is for groups that want the calendar to stay readable.",
+      "outreach_note": "Hi Priya — I like that Meadow starts from 'keep the calendar readable' instead of adding another meeting type. The async update on a day is a small idea with a lot of weight. If you are around during the launch, I would be interested in how early teams are actually using those day notes."
+    }
+  }
+}
