@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from ph_launch_radar.config import (
@@ -14,7 +14,7 @@ from ph_launch_radar.config import (
     PH_TIMEZONE,
     Settings,
 )
-from ph_launch_radar.dates import ph_day_window_iso
+from ph_launch_radar.dates import day_is_complete, format_snapshot_pt, now_in_ph_tz, ph_day_window_iso
 from ph_launch_radar.fixtures import (
     fixture_meta,
     latest_fixture_date,
@@ -34,10 +34,16 @@ SAMPLE_NOTES = (
 
 
 def assign_positions(launches: list[Launch]) -> list[tuple[int, Launch]]:
-    """Number launches 1..n, preferring Product Hunt dailyRank when every post has one."""
+    """Number launches 1..n.
+
+    Use Product Hunt dailyRank when every post has one. If any post lacks
+    a daily rank (common while a day is still in progress), rank by votes.
+    """
     items = list(launches)
     if items and all(item.daily_rank is not None for item in items):
         items.sort(key=lambda item: (item.daily_rank or 0, -item.votes_count, item.name.lower()))
+    else:
+        items.sort(key=lambda item: (-item.votes_count, item.name.lower()))
     return list(enumerate(items, start=1))
 
 
@@ -251,6 +257,7 @@ def _assemble_report(
     day_result: DayClassification,
     notes: tuple[str, ...],
     usage: dict | None = None,
+    now: datetime | None = None,
 ) -> RadarReport:
     classified: list[ClassifiedLaunch] = []
     missing: list[str] = []
@@ -264,6 +271,17 @@ def _assemble_report(
         raise KeyError(f"Classifications missing for launch id(s): {', '.join(missing)}")
 
     categories = order_categories(day_result.groups, classified)
+    moment = now_in_ph_tz(now)
+    complete = day_is_complete(day, moment)
+    snapshot_at = None if complete else moment.isoformat()
+    snapshot_label = None if complete else format_snapshot_pt(moment)
+    notes_list = list(notes)
+    if not complete and snapshot_label:
+        notes_list.append(
+            f"Snapshot taken at {snapshot_label}. This Product Hunt day is still in progress "
+            "and ends at midnight Pacific Time. Votes and ranks may still change."
+        )
+    notes = tuple(notes_list)
     return RadarReport(
         date=day.isoformat(),
         timezone=PH_TIMEZONE,
@@ -282,4 +300,7 @@ def _assemble_report(
         launches=classified,
         notes=notes,
         usage=usage,
+        snapshot_at=snapshot_at,
+        snapshot_label=snapshot_label,
+        day_complete=complete,
     )

@@ -34,6 +34,18 @@ def render_markdown(
                 "",
             ]
         )
+    if report.snapshot_label and not report.day_complete:
+        lines.extend(
+            [
+                (
+                    f"> **Snapshot** taken at {report.snapshot_label}"
+                    + (f" (`{report.snapshot_at}`)." if report.snapshot_at else ".")
+                    + " This Product Hunt day is still in progress and ends at midnight Pacific Time "
+                    "(10:00 in Europe/Sofia the following morning). Votes and ranks may still change."
+                ),
+                "",
+            ]
+        )
     if trends and trends.days > 1:
         lines = [f"# Product Hunt Launch Radar — {trends.start} to {trends.end}", ""]
         if report.sample_data or report.dry_run or trends.sample_data:
@@ -196,6 +208,8 @@ def _meta_lines(report: RadarReport) -> list[str]:
     ]
     if report.usage:
         lines.append(f"- **Grok usage:** {_usage_label(report.usage)}")
+    if report.snapshot_label and not report.day_complete:
+        lines.append(f"- **Snapshot:** {report.snapshot_label} (votes still changing)")
     lines.append("")
     return lines
 

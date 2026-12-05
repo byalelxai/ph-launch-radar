@@ -24,13 +24,21 @@ class PositionTests(unittest.TestCase):
         self.assertEqual([item.id for _, item in ranked], ["b", "a"])
         self.assertEqual([position for position, _ in ranked], [1, 2])
 
-    def test_keeps_input_order_without_daily_rank(self) -> None:
+    def test_ranks_by_votes_when_daily_rank_is_missing(self) -> None:
         launches = [
             Launch(id="a", name="A", tagline="t", url="https://example.com/a", votes_count=10),
             Launch(id="b", name="B", tagline="t", url="https://example.com/b", votes_count=20),
         ]
         ranked = assign_positions(launches)
-        self.assertEqual([item.id for _, item in ranked], ["a", "b"])
+        self.assertEqual([item.id for _, item in ranked], ["b", "a"])
+
+    def test_ranks_by_votes_if_any_daily_rank_is_missing(self) -> None:
+        launches = [
+            Launch(id="a", name="A", tagline="t", url="https://example.com/a", votes_count=10, daily_rank=1),
+            Launch(id="b", name="B", tagline="t", url="https://example.com/b", votes_count=20),
+        ]
+        ranked = assign_positions(launches)
+        self.assertEqual([item.id for _, item in ranked], ["b", "a"])
 
 
 class DryRunRadarTests(unittest.TestCase):

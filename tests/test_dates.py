@@ -3,6 +3,9 @@ from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from ph_launch_radar.dates import (
+    day_is_complete,
+    format_snapshot_pt,
+
     date_range_ending,
     parse_iso_date,
     ph_day_window,
@@ -43,6 +46,12 @@ class DateWindowTests(unittest.TestCase):
     def test_date_range_rejects_zero(self) -> None:
         with self.assertRaises(ValueError):
             date_range_ending(date(2026, 1, 15), 0)
+
+    def test_in_progress_day_is_not_complete(self) -> None:
+        now = datetime(2026, 12, 5, 15, 16, tzinfo=ZoneInfo("America/Los_Angeles"))
+        self.assertFalse(day_is_complete(date(2026, 12, 5), now))
+        self.assertTrue(day_is_complete(date(2026, 12, 4), now))
+        self.assertEqual(format_snapshot_pt(now), "3:16 PM PT on 5 December 2026")
 
 
 if __name__ == "__main__":

@@ -111,6 +111,9 @@ class RadarReport:
     launches: list[ClassifiedLaunch] = field(default_factory=list)
     notes: tuple[str, ...] = ()
     usage: dict[str, Any] | None = None
+    snapshot_at: str | None = None
+    snapshot_label: str | None = None
+    day_complete: bool = True
 
     def ranked(self) -> list[ClassifiedLaunch]:
         return sorted(self.launches, key=lambda item: item.position)
@@ -161,6 +164,9 @@ class RadarReport:
             },
             "category_counts": self.category_counts(),
             "usage": self.usage,
+            "snapshot_at": self.snapshot_at,
+            "snapshot_label": self.snapshot_label,
+            "day_complete": self.day_complete,
             "attribution": ATTRIBUTION_LINE,
             "attribution_url": PRODUCT_HUNT_HOME,
         }

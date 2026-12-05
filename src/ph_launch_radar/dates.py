@@ -44,3 +44,25 @@ def date_range_ending(end: date, days: int) -> list[date]:
     if days < 1:
         raise ValueError("days must be at least 1")
     return [end - timedelta(days=offset) for offset in range(days - 1, -1, -1)]
+
+
+def now_in_ph_tz(now: datetime | None = None) -> datetime:
+    if now is None:
+        return datetime.now(PH_ZONE)
+    if now.tzinfo is None:
+        return now.replace(tzinfo=PH_ZONE)
+    return now.astimezone(PH_ZONE)
+
+
+def day_is_complete(day: date, now: datetime | None = None) -> bool:
+    """True when the Product Hunt calendar day has already ended in Pacific Time."""
+    current = now_in_ph_tz(now)
+    _, end = ph_day_window(day)
+    return current >= end
+
+
+def format_snapshot_pt(moment: datetime) -> str:
+    """Human-readable Pacific Time, e.g. '3:16 PM PT on 5 December 2026'."""
+    local = now_in_ph_tz(moment)
+    clock = local.strftime("%I:%M %p").lstrip("0")
+    return f"{clock} PT on {local.day} {local.strftime('%B %Y')}"
