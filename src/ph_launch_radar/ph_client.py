@@ -27,6 +27,7 @@ query DailyLaunches($after: DateTime, $before: DateTime, $first: Int, $cursor: S
         website
         votesCount
         commentsCount
+        dailyRank
         createdAt
         topics(first: 8) {
           edges {
@@ -76,8 +77,8 @@ class ProductHuntClient:
         self,
         posted_after: str,
         posted_before: str,
-        limit: int = 20,
-        order: str = "RANKING",
+        limit: int = 10,
+        order: str = "VOTES",
     ) -> list[Launch]:
         if limit < 1:
             raise ValueError("limit must be at least 1")
@@ -157,6 +158,7 @@ def parse_post(node: dict[str, Any]) -> Launch:
         website=_optional_str(node.get("website")),
         votes_count=_as_int(node.get("votesCount")),
         comments_count=_as_int(node.get("commentsCount")),
+        daily_rank=_optional_int(node.get("dailyRank")),
         created_at=_optional_str(node.get("createdAt")),
         topics=tuple(topics),
         makers=makers,
@@ -206,3 +208,12 @@ def _as_int(value: Any) -> int:
         return int(value)
     except (TypeError, ValueError):
         return 0
+
+
+def _optional_int(value: Any) -> int | None:
+    if value is None or value == "":
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None

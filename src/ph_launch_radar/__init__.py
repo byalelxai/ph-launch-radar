@@ -1,3 +1,3 @@
-"""Product Hunt Launch Radar — daily launches, reviewed by Grok."""
+"""Product Hunt Launch Radar — a daily top-10 digest, grouped by category with Grok."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

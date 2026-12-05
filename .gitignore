@@ -32,3 +32,6 @@ htmlcov/
 /report.md
 /report.json
 /reports/
+/history/
+/digest.md
+/digest.json

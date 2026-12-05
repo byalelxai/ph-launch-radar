@@ -1,97 +1,796 @@
 {
   "sample_data": true,
-  "sample_date": "2026-01-15",
-  "disclaimer": "SAMPLE DATA — invented fixture products for offline demos. These are not real Product Hunt launches.",
-  "posts": [
+  "disclaimer": "SAMPLE DATA \u2014 invented fixture products for offline demos. These are not real Product Hunt launches.",
+  "days": [
     {
-      "id": "fixture-northstar-inbox",
-      "name": "Northstar Inbox",
-      "tagline": "A focused email client that turns your inbox into a daily briefing",
-      "description": "Northstar Inbox groups overnight mail into a short morning brief, then hides the rest until you choose to dig in. Built for people who want email to stay useful without taking over the day.",
-      "slug": "northstar-inbox",
-      "url": "https://example.com/producthunt/northstar-inbox",
-      "website": "https://example.com/northstar-inbox",
-      "votesCount": 214,
-      "commentsCount": 37,
-      "createdAt": "2026-01-15T08:12:00-08:00",
-      "topics": {
-        "edges": [
-          { "node": { "name": "Email" } },
-          { "node": { "name": "Productivity" } }
-        ]
-      },
-      "makers": [
+      "date": "2026-01-14",
+      "posts": [
         {
-          "name": "Jordan Lee",
-          "username": "jordanlee-sample",
-          "headline": "Independent maker",
-          "url": "https://example.com/makers/jordanlee-sample"
+          "id": "fixture-atlas-sprint",
+          "name": "Atlas Sprint",
+          "tagline": "A lightweight sprint board that only shows work due this week",
+          "description": "Atlas Sprint is a week-scoped board for small teams. It hides anything not due this week so the board stays short enough to review in a stand-up.",
+          "slug": "atlas-sprint",
+          "url": "https://example.com/producthunt/atlas-sprint",
+          "website": "https://example.com/atlas-sprint",
+          "votesCount": 198,
+          "commentsCount": 24,
+          "dailyRank": 1,
+          "createdAt": "2026-01-14T08:10:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Productivity"
+                }
+              },
+              {
+                "node": {
+                  "name": "Project Management"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Owen Blake",
+              "username": "owenblake-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/owenblake-sample"
+            }
+          ],
+          "user": {
+            "name": "Owen Blake",
+            "username": "owenblake-sample"
+          }
+        },
+        {
+          "id": "fixture-cobalt-diffs",
+          "name": "Cobalt Diffs",
+          "tagline": "Readable pull-request diffs for messy generated files",
+          "description": "Cobalt Diffs reformats noisy generated files in a pull request so the human-authored changes are easier to review in the same view.",
+          "slug": "cobalt-diffs",
+          "url": "https://example.com/producthunt/cobalt-diffs",
+          "website": "https://example.com/cobalt-diffs",
+          "votesCount": 176,
+          "commentsCount": 21,
+          "dailyRank": 2,
+          "createdAt": "2026-01-14T07:36:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Developer Tools"
+                }
+              },
+              {
+                "node": {
+                  "name": "Git"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Hana Schmidt",
+              "username": "hanaschmidt-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/hanaschmidt-sample"
+            }
+          ],
+          "user": {
+            "name": "Hana Schmidt",
+            "username": "hanaschmidt-sample"
+          }
+        },
+        {
+          "id": "fixture-marigold-type",
+          "name": "Marigold Type",
+          "tagline": "A type scale generator that exports tokens for web and native",
+          "description": "Marigold Type builds a typographic scale from a few starting sizes and exports the same tokens for the web and for native apps.",
+          "slug": "marigold-type",
+          "url": "https://example.com/producthunt/marigold-type",
+          "website": "https://example.com/marigold-type",
+          "votesCount": 142,
+          "commentsCount": 17,
+          "dailyRank": 3,
+          "createdAt": "2026-01-14T08:44:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Design"
+                }
+              },
+              {
+                "node": {
+                  "name": "Typography"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Jules Marin",
+              "username": "julesmarin-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/julesmarin-sample"
+            }
+          ],
+          "user": {
+            "name": "Jules Marin",
+            "username": "julesmarin-sample"
+          }
+        },
+        {
+          "id": "fixture-nimbus-chat",
+          "name": "Nimbus Chat",
+          "tagline": "A private team chat with an on-device assistant that never leaves the laptop",
+          "description": "Nimbus Chat is a small-team messenger with an optional on-device assistant that can summarize a thread without sending messages to a cloud model.",
+          "slug": "nimbus-chat",
+          "url": "https://example.com/producthunt/nimbus-chat",
+          "website": "https://example.com/nimbus-chat",
+          "votesCount": 133,
+          "commentsCount": 20,
+          "dailyRank": 4,
+          "createdAt": "2026-01-14T09:02:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Artificial Intelligence"
+                }
+              },
+              {
+                "node": {
+                  "name": "Chat"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Ivy Chen",
+              "username": "ivychen-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/ivychen-sample"
+            }
+          ],
+          "user": {
+            "name": "Ivy Chen",
+            "username": "ivychen-sample"
+          }
+        },
+        {
+          "id": "fixture-folio-campaigns",
+          "name": "Folio Campaigns",
+          "tagline": "Plan a multi-channel launch calendar from one brief",
+          "description": "Folio Campaigns turns a launch brief into a dated calendar of email, social, and landing-page tasks so a small marketing team can see the week at a glance.",
+          "slug": "folio-campaigns",
+          "url": "https://example.com/producthunt/folio-campaigns",
+          "website": "https://example.com/folio-campaigns",
+          "votesCount": 126,
+          "commentsCount": 13,
+          "dailyRank": 5,
+          "createdAt": "2026-01-14T07:58:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Marketing"
+                }
+              },
+              {
+                "node": {
+                  "name": "Product Launch"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Marcus Adeyemi",
+              "username": "marcusadeyemi-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/marcusadeyemi-sample"
+            }
+          ],
+          "user": {
+            "name": "Marcus Adeyemi",
+            "username": "marcusadeyemi-sample"
+          }
+        },
+        {
+          "id": "fixture-spindle-ui",
+          "name": "Spindle UI",
+          "tagline": "Component previews that stay attached to the design source",
+          "description": "Spindle UI shows living component previews next to the design file they came from, so designers and engineers are looking at the same state.",
+          "slug": "spindle-ui",
+          "url": "https://example.com/producthunt/spindle-ui",
+          "website": "https://example.com/spindle-ui",
+          "votesCount": 104,
+          "commentsCount": 10,
+          "dailyRank": 6,
+          "createdAt": "2026-01-14T08:21:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Design"
+                }
+              },
+              {
+                "node": {
+                  "name": "Design Systems"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Rosa Nguyen",
+              "username": "rosanguyen-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/rosanguyen-sample"
+            }
+          ],
+          "user": {
+            "name": "Rosa Nguyen",
+            "username": "rosanguyen-sample"
+          }
+        },
+        {
+          "id": "fixture-rustle-search",
+          "name": "Rustle Search",
+          "tagline": "A local search index for notes and PDFs, with plain-language queries",
+          "description": "Rustle Search builds a local index of notes and PDFs and answers plain-language queries without uploading the files.",
+          "slug": "rustle-search",
+          "url": "https://example.com/producthunt/rustle-search",
+          "website": "https://example.com/rustle-search",
+          "votesCount": 97,
+          "commentsCount": 14,
+          "dailyRank": 7,
+          "createdAt": "2026-01-14T09:16:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Artificial Intelligence"
+                }
+              },
+              {
+                "node": {
+                  "name": "Search"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Ben Kade",
+              "username": "benkade-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/benkade-sample"
+            }
+          ],
+          "user": {
+            "name": "Ben Kade",
+            "username": "benkade-sample"
+          }
+        },
+        {
+          "id": "fixture-cinder-logs",
+          "name": "Cinder Logs",
+          "tagline": "A hosted log view with saved queries your team can share",
+          "description": "Cinder Logs is a simple hosted log viewer. Teams can save queries and share a link so an incident review starts from the same filter.",
+          "slug": "cinder-logs",
+          "url": "https://example.com/producthunt/cinder-logs",
+          "website": "https://example.com/cinder-logs",
+          "votesCount": 88,
+          "commentsCount": 8,
+          "dailyRank": 8,
+          "createdAt": "2026-01-14T07:12:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Developer Tools"
+                }
+              },
+              {
+                "node": {
+                  "name": "Infrastructure"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Farah Quinn",
+              "username": "farahquinn-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/farahquinn-sample"
+            }
+          ],
+          "user": {
+            "name": "Farah Quinn",
+            "username": "farahquinn-sample"
+          }
+        },
+        {
+          "id": "fixture-vale-brand",
+          "name": "Vale Brand",
+          "tagline": "A brand kit and launch checklist in one shared page",
+          "description": "Vale Brand keeps logos, colors, voice notes, and a launch checklist on one page that a marketing team can hand to a freelancer.",
+          "slug": "vale-brand",
+          "url": "https://example.com/producthunt/vale-brand",
+          "website": "https://example.com/vale-brand",
+          "votesCount": 82,
+          "commentsCount": 9,
+          "dailyRank": 9,
+          "createdAt": "2026-01-14T08:53:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Marketing"
+                }
+              },
+              {
+                "node": {
+                  "name": "Branding"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Sophie Lang",
+              "username": "sophielang-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/sophielang-sample"
+            }
+          ],
+          "user": {
+            "name": "Sophie Lang",
+            "username": "sophielang-sample"
+          }
+        },
+        {
+          "id": "fixture-oak-standups",
+          "name": "Oak Standups",
+          "tagline": "Async stand-ups that roll into a single daily digest",
+          "description": "Oak Standups collects short written check-ins and rolls them into one daily digest so a distributed team can skip a morning meeting.",
+          "slug": "oak-standups",
+          "url": "https://example.com/producthunt/oak-standups",
+          "website": "https://example.com/oak-standups",
+          "votesCount": 75,
+          "commentsCount": 11,
+          "dailyRank": 10,
+          "createdAt": "2026-01-14T09:28:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Productivity"
+                }
+              },
+              {
+                "node": {
+                  "name": "Remote Work"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Daniel Okada",
+              "username": "danielokada-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/danielokada-sample"
+            }
+          ],
+          "user": {
+            "name": "Daniel Okada",
+            "username": "danielokada-sample"
+          }
         }
-      ],
-      "user": {
-        "name": "Jordan Lee",
-        "username": "jordanlee-sample"
-      }
+      ]
     },
     {
-      "id": "fixture-claymore-cli",
-      "name": "Claymore CLI",
-      "tagline": "Turn messy logs into a readable timeline in your terminal",
-      "description": "Claymore CLI tails JSON and plain-text logs, lines up timestamps, and highlights errors so you can follow a request across services without opening a browser.",
-      "slug": "claymore-cli",
-      "url": "https://example.com/producthunt/claymore-cli",
-      "website": "https://example.com/claymore-cli",
-      "votesCount": 167,
-      "commentsCount": 22,
-      "createdAt": "2026-01-15T07:41:00-08:00",
-      "topics": {
-        "edges": [
-          { "node": { "name": "Developer Tools" } },
-          { "node": { "name": "Command Line" } }
-        ]
-      },
-      "makers": [
+      "date": "2026-01-15",
+      "posts": [
         {
-          "name": "Sam Okoye",
-          "username": "samokoye-sample",
-          "headline": "Software engineer",
-          "url": "https://example.com/makers/samokoye-sample"
-        }
-      ],
-      "user": {
-        "name": "Sam Okoye",
-        "username": "samokoye-sample"
-      }
-    },
-    {
-      "id": "fixture-meadow-calendar",
-      "name": "Meadow Calendar",
-      "tagline": "A calm shared calendar for small teams who hate status meetings",
-      "description": "Meadow Calendar is a shared week view with light work blocks instead of back-to-back meetings. Teams can mark focus time, drop async updates on a day, and keep the calendar readable.",
-      "slug": "meadow-calendar",
-      "url": "https://example.com/producthunt/meadow-calendar",
-      "website": "https://example.com/meadow-calendar",
-      "votesCount": 121,
-      "commentsCount": 18,
-      "createdAt": "2026-01-15T09:05:00-08:00",
-      "topics": {
-        "edges": [
-          { "node": { "name": "Calendar" } },
-          { "node": { "name": "Remote Work" } }
-        ]
-      },
-      "makers": [
+          "id": "fixture-northstar-inbox",
+          "name": "Northstar Inbox",
+          "tagline": "A focused email client that turns your inbox into a daily briefing",
+          "description": "Northstar Inbox groups overnight mail into a short morning brief, then hides the rest until you choose to dig in. Built for people who want email to stay useful without taking over the day.",
+          "slug": "northstar-inbox",
+          "url": "https://example.com/producthunt/northstar-inbox",
+          "website": "https://example.com/northstar-inbox",
+          "votesCount": 214,
+          "commentsCount": 37,
+          "dailyRank": 1,
+          "createdAt": "2026-01-15T08:12:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Email"
+                }
+              },
+              {
+                "node": {
+                  "name": "Productivity"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Jordan Lee",
+              "username": "jordanlee-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/jordanlee-sample"
+            }
+          ],
+          "user": {
+            "name": "Jordan Lee",
+            "username": "jordanlee-sample"
+          }
+        },
         {
-          "name": "Priya Raman",
-          "username": "priyaraman-sample",
-          "headline": "Designer and maker",
-          "url": "https://example.com/makers/priyaraman-sample"
+          "id": "fixture-claymore-cli",
+          "name": "Claymore CLI",
+          "tagline": "Turn messy logs into a readable timeline in your terminal",
+          "description": "Claymore CLI tails JSON and plain-text logs, lines up timestamps, and highlights errors so you can follow a request across services without opening a browser.",
+          "slug": "claymore-cli",
+          "url": "https://example.com/producthunt/claymore-cli",
+          "website": "https://example.com/claymore-cli",
+          "votesCount": 167,
+          "commentsCount": 22,
+          "dailyRank": 2,
+          "createdAt": "2026-01-15T07:41:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Developer Tools"
+                }
+              },
+              {
+                "node": {
+                  "name": "Command Line"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Sam Okoye",
+              "username": "samokoye-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/samokoye-sample"
+            }
+          ],
+          "user": {
+            "name": "Sam Okoye",
+            "username": "samokoye-sample"
+          }
+        },
+        {
+          "id": "fixture-meadow-calendar",
+          "name": "Meadow Calendar",
+          "tagline": "A calm shared calendar for small teams who hate status meetings",
+          "description": "Meadow Calendar is a shared week view with light work blocks instead of back-to-back meetings. Teams can mark focus time, drop async updates on a day, and keep the calendar readable.",
+          "slug": "meadow-calendar",
+          "url": "https://example.com/producthunt/meadow-calendar",
+          "website": "https://example.com/meadow-calendar",
+          "votesCount": 121,
+          "commentsCount": 18,
+          "dailyRank": 3,
+          "createdAt": "2026-01-15T09:05:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Calendar"
+                }
+              },
+              {
+                "node": {
+                  "name": "Remote Work"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Priya Raman",
+              "username": "priyaraman-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/priyaraman-sample"
+            }
+          ],
+          "user": {
+            "name": "Priya Raman",
+            "username": "priyaraman-sample"
+          }
+        },
+        {
+          "id": "fixture-lumen-palette",
+          "name": "Lumen Palette",
+          "tagline": "A shared color system that stays in sync with your design files",
+          "description": "Lumen Palette lets a team publish a living color system and pull the same tokens into Figma and code, so palettes do not drift between mockups and the product.",
+          "slug": "lumen-palette",
+          "url": "https://example.com/producthunt/lumen-palette",
+          "website": "https://example.com/lumen-palette",
+          "votesCount": 118,
+          "commentsCount": 16,
+          "dailyRank": 4,
+          "createdAt": "2026-01-15T08:30:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Design"
+                }
+              },
+              {
+                "node": {
+                  "name": "Design Tools"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Elena Vos",
+              "username": "elenavos-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/elenavos-sample"
+            }
+          ],
+          "user": {
+            "name": "Elena Vos",
+            "username": "elenavos-sample"
+          }
+        },
+        {
+          "id": "fixture-hearth-copy",
+          "name": "Hearth Copy",
+          "tagline": "Draft launch-page copy from a product brief in one pass",
+          "description": "Hearth Copy takes a short product brief and turns it into headline, subhead, and section copy for a launch page, with a tone you can steer before you publish.",
+          "slug": "hearth-copy",
+          "url": "https://example.com/producthunt/hearth-copy",
+          "website": "https://example.com/hearth-copy",
+          "votesCount": 109,
+          "commentsCount": 14,
+          "dailyRank": 5,
+          "createdAt": "2026-01-15T07:55:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Marketing"
+                }
+              },
+              {
+                "node": {
+                  "name": "Writing"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Chris Novak",
+              "username": "chrisnovak-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/chrisnovak-sample"
+            }
+          ],
+          "user": {
+            "name": "Chris Novak",
+            "username": "chrisnovak-sample"
+          }
+        },
+        {
+          "id": "fixture-driftline-models",
+          "name": "Driftline Models",
+          "tagline": "Small on-device models you can actually ship in a mobile app",
+          "description": "Driftline Models packages compact on-device models with a simple runtime so a mobile app can classify or summarize text without sending data to a server.",
+          "slug": "driftline-models",
+          "url": "https://example.com/producthunt/driftline-models",
+          "website": "https://example.com/driftline-models",
+          "votesCount": 98,
+          "commentsCount": 19,
+          "dailyRank": 6,
+          "createdAt": "2026-01-15T06:48:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Artificial Intelligence"
+                }
+              },
+              {
+                "node": {
+                  "name": "Mobile"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Mina Cho",
+              "username": "minacho-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/minacho-sample"
+            }
+          ],
+          "user": {
+            "name": "Mina Cho",
+            "username": "minacho-sample"
+          }
+        },
+        {
+          "id": "fixture-paperplane-boards",
+          "name": "Paperplane Boards",
+          "tagline": "Moodboards that stay linked to the files you are actually designing",
+          "description": "Paperplane Boards is a moodboard tool that keeps references, screenshots, and live file links on one board so design feedback points at the same set of images.",
+          "slug": "paperplane-boards",
+          "url": "https://example.com/producthunt/paperplane-boards",
+          "website": "https://example.com/paperplane-boards",
+          "votesCount": 91,
+          "commentsCount": 11,
+          "dailyRank": 7,
+          "createdAt": "2026-01-15T09:22:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Design"
+                }
+              },
+              {
+                "node": {
+                  "name": "Collaboration"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Theo Barre",
+              "username": "theobarre-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/theobarre-sample"
+            }
+          ],
+          "user": {
+            "name": "Theo Barre",
+            "username": "theobarre-sample"
+          }
+        },
+        {
+          "id": "fixture-quilt-agents",
+          "name": "Quilt Agents",
+          "tagline": "Research agents that leave a readable trail of sources",
+          "description": "Quilt Agents runs a research pass over a question and returns a short brief with the sources it used, so you can see how an answer was put together.",
+          "slug": "quilt-agents",
+          "url": "https://example.com/producthunt/quilt-agents",
+          "website": "https://example.com/quilt-agents",
+          "votesCount": 84,
+          "commentsCount": 15,
+          "dailyRank": 8,
+          "createdAt": "2026-01-15T08:05:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Artificial Intelligence"
+                }
+              },
+              {
+                "node": {
+                  "name": "Research"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Amelia Hart",
+              "username": "ameliahart-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/ameliahart-sample"
+            }
+          ],
+          "user": {
+            "name": "Amelia Hart",
+            "username": "ameliahart-sample"
+          }
+        },
+        {
+          "id": "fixture-keystone-hooks",
+          "name": "Keystone Hooks",
+          "tagline": "A webhook debugger that replays failed deliveries in one click",
+          "description": "Keystone Hooks captures webhook traffic, shows the payload and response, and lets you replay a failed delivery against a local or staging endpoint.",
+          "slug": "keystone-hooks",
+          "url": "https://example.com/producthunt/keystone-hooks",
+          "website": "https://example.com/keystone-hooks",
+          "votesCount": 77,
+          "commentsCount": 9,
+          "dailyRank": 9,
+          "createdAt": "2026-01-15T07:18:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Developer Tools"
+                }
+              },
+              {
+                "node": {
+                  "name": "APIs"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Noah Idris",
+              "username": "noahidris-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/noahidris-sample"
+            }
+          ],
+          "user": {
+            "name": "Noah Idris",
+            "username": "noahidris-sample"
+          }
+        },
+        {
+          "id": "fixture-wren-transcripts",
+          "name": "Wren Transcripts",
+          "tagline": "Meeting transcripts that tag decisions and follow-ups as they appear",
+          "description": "Wren Transcripts turns a recorded meeting into a transcript and flags decisions and follow-ups so the notes stay useful after the call ends.",
+          "slug": "wren-transcripts",
+          "url": "https://example.com/producthunt/wren-transcripts",
+          "website": "https://example.com/wren-transcripts",
+          "votesCount": 71,
+          "commentsCount": 12,
+          "dailyRank": 10,
+          "createdAt": "2026-01-15T09:40:00-08:00",
+          "topics": {
+            "edges": [
+              {
+                "node": {
+                  "name": "Artificial Intelligence"
+                }
+              },
+              {
+                "node": {
+                  "name": "Meetings"
+                }
+              }
+            ]
+          },
+          "makers": [
+            {
+              "name": "Lucia Perez",
+              "username": "luciaperez-sample",
+              "headline": "Independent maker",
+              "url": "https://example.com/makers/luciaperez-sample"
+            }
+          ],
+          "user": {
+            "name": "Lucia Perez",
+            "username": "luciaperez-sample"
+          }
         }
-      ],
-      "user": {
-        "name": "Priya Raman",
-        "username": "priyaraman-sample"
-      }
+      ]
     }
   ]
 }

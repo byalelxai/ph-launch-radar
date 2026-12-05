@@ -1,77 +1,60 @@
-# Product Hunt Launch Radar
+# Product Hunt Launch Radar — 2026-01-15
 
 > **SAMPLE DATA — this report was generated in dry-run / fixture mode. The products below are invented examples for offline demos. They are not real Product Hunt launches.**
 
 - **Day:** 2026-01-15 (America/Los_Angeles)
 - **Window:** `2026-01-15T00:00:00-08:00` → `2026-01-16T00:00:00-08:00`
-- **Launches:** 3 (limit 20)
+- **Scope:** Top 10 by votes (10 launches)
+- **Categories:** AI, Design, Developer Tools, Productivity, Marketing, Other
 - **Grok model:** `grok-4.7 (fixture)`
 - **Mode:** dry-run (fixtures, no API calls)
 
-- SAMPLE DATA: fixture products and mocked Grok responses. Not real Product Hunt launches.
+- SAMPLE DATA: fixture products and mocked Grok classifications. Not real Product Hunt launches.
 - No Product Hunt or xAI API calls were made.
+- Built-in sample days: 2026-01-14, 2026-01-15.
 
-## Ranked by interest score
+## Today's top 10
 
-| Score | Product | Category | Tagline |
-| ---: | --- | --- | --- |
-| 8/10 | [Northstar Inbox](https://example.com/producthunt/northstar-inbox) | Productivity | A focused email client that turns your inbox into a daily briefing |
-| 7/10 | [Claymore CLI](https://example.com/producthunt/claymore-cli) | Developer Tools | Turn messy logs into a readable timeline in your terminal |
-| 6/10 | [Meadow Calendar](https://example.com/producthunt/meadow-calendar) | Productivity | A calm shared calendar for small teams who hate status meetings |
+| # | Product | Votes | Category | Tagline |
+| ---: | --- | ---: | --- | --- |
+| 1 | [Northstar Inbox](https://example.com/producthunt/northstar-inbox) | 214 | Productivity | A focused email client that turns your inbox into a daily briefing |
+| 2 | [Claymore CLI](https://example.com/producthunt/claymore-cli) | 167 | Developer Tools | Turn messy logs into a readable timeline in your terminal |
+| 3 | [Meadow Calendar](https://example.com/producthunt/meadow-calendar) | 121 | Productivity | A calm shared calendar for small teams who hate status meetings |
+| 4 | [Lumen Palette](https://example.com/producthunt/lumen-palette) | 118 | Design | A shared color system that stays in sync with your design files |
+| 5 | [Hearth Copy](https://example.com/producthunt/hearth-copy) | 109 | Marketing | Draft launch-page copy from a product brief in one pass |
+| 6 | [Driftline Models](https://example.com/producthunt/driftline-models) | 98 | AI | Small on-device models you can actually ship in a mobile app |
+| 7 | [Paperplane Boards](https://example.com/producthunt/paperplane-boards) | 91 | Design | Moodboards that stay linked to the files you are actually designing |
+| 8 | [Quilt Agents](https://example.com/producthunt/quilt-agents) | 84 | AI | Research agents that leave a readable trail of sources |
+| 9 | [Keystone Hooks](https://example.com/producthunt/keystone-hooks) | 77 | Developer Tools | A webhook debugger that replays failed deliveries in one click |
+| 10 | [Wren Transcripts](https://example.com/producthunt/wren-transcripts) | 71 | AI | Meeting transcripts that tag decisions and follow-ups as they appear |
 
-## 1. [Northstar Inbox](https://example.com/producthunt/northstar-inbox)
+## Top 3 by category
 
-A focused email client that turns your inbox into a daily briefing
+Only categories that appear in this day's list are shown. Within each category, products are ordered by their Product Hunt position. Up to 3 are listed.
 
-- **Interest:** 8/10 — A clear take on a crowded category: the morning brief is a concrete, memorable hook, and the pitch is easy to explain.
-- **Category:** Productivity
-- **Topics:** Email, Productivity
-- **Makers:** [Jordan Lee (@jordanlee-sample)](https://example.com/makers/jordanlee-sample)
-- **Website:** https://example.com/northstar-inbox
-- **Votes / comments:** 214 / 37
+### AI
 
-### Summary
+1. [Driftline Models](https://example.com/producthunt/driftline-models) (PH #6, 98 votes) — A runtime for small on-device models in mobile apps, which is an applied AI product rather than a generic utility.
+2. [Quilt Agents](https://example.com/producthunt/quilt-agents) (PH #8, 84 votes) — Research agents that return a brief with sources, so the product is an AI research workflow, not just a notes app.
+3. [Wren Transcripts](https://example.com/producthunt/wren-transcripts) (PH #10, 71 votes) — Meeting transcripts that tag decisions and follow-ups, using language models as the main feature.
 
-Northstar Inbox is an email client that collapses overnight mail into a short daily briefing and keeps the rest out of sight until you want it. It is aimed at people who need email without letting it run the day.
+### Design
 
-### Outreach draft
+1. [Lumen Palette](https://example.com/producthunt/lumen-palette) (PH #4, 118 votes) — A living color system that stays in sync across design files and code, which is core design-ops work.
+2. [Paperplane Boards](https://example.com/producthunt/paperplane-boards) (PH #7, 91 votes) — A moodboard tool that keeps references linked to live design files, built for visual design collaboration.
 
-Hi Jordan — the daily briefing idea is the part that stuck with me. Most email apps still start with a raw list, and hiding the rest until you choose to dig in feels like a more honest design. If you are taking launch-week questions, I would love to hear how you decided what belongs in the brief versus what stays tucked away.
+### Developer Tools
 
-## 2. [Claymore CLI](https://example.com/producthunt/claymore-cli)
+1. [Claymore CLI](https://example.com/producthunt/claymore-cli) (PH #2, 167 votes) — A terminal log viewer that lines up timestamps and errors, which is a classic developer-tool job.
+2. [Keystone Hooks](https://example.com/producthunt/keystone-hooks) (PH #9, 77 votes) — A webhook debugger with one-click replay, which is infrastructure work for people shipping APIs.
 
-Turn messy logs into a readable timeline in your terminal
+### Productivity
 
-- **Interest:** 7/10 — A practical terminal tool with a sharp job-to-be-done. It will resonate with engineers, even if the category is competitive.
-- **Category:** Developer Tools
-- **Topics:** Developer Tools, Command Line
-- **Makers:** [Sam Okoye (@samokoye-sample)](https://example.com/makers/samokoye-sample)
-- **Website:** https://example.com/claymore-cli
-- **Votes / comments:** 167 / 22
+1. [Northstar Inbox](https://example.com/producthunt/northstar-inbox) (PH #1, 214 votes) — An email client that collapses overnight mail into a morning brief, so it belongs with tools that cut daily busywork.
+2. [Meadow Calendar](https://example.com/producthunt/meadow-calendar) (PH #3, 121 votes) — A calmer shared week view with focus blocks and async updates, aimed at teams who want fewer meetings.
 
-### Summary
+### Marketing
 
-Claymore CLI turns messy JSON and plain-text logs into a readable timeline in the terminal, lining up timestamps and highlighting errors. It is built for developers who need to follow a request across services without leaving the shell.
+1. [Hearth Copy](https://example.com/producthunt/hearth-copy) (PH #5, 109 votes) — A launch-page copy helper that turns a brief into headlines and sections, so it sits with marketing tools.
 
-### Outreach draft
-
-Hi Sam — Claymore CLI looks like the kind of tool I would actually keep in a terminal window. Following a request across services without opening a browser is a pain I know well. Curious how you are handling slightly-off timestamps when logs come from more than one machine.
-
-## 3. [Meadow Calendar](https://example.com/producthunt/meadow-calendar)
-
-A calm shared calendar for small teams who hate status meetings
-
-- **Interest:** 6/10 — The anti-meeting positioning is clear and the shared week view is easy to picture, though shared calendars are a crowded field.
-- **Category:** Productivity
-- **Topics:** Calendar, Remote Work
-- **Makers:** [Priya Raman (@priyaraman-sample)](https://example.com/makers/priyaraman-sample)
-- **Website:** https://example.com/meadow-calendar
-- **Votes / comments:** 121 / 18
-
-### Summary
-
-Meadow Calendar gives small teams a calmer shared week view, with focus blocks and async updates instead of a stack of status meetings. It is for groups that want the calendar to stay readable.
-
-### Outreach draft
-
-Hi Priya — I like that Meadow starts from 'keep the calendar readable' instead of adding another meeting type. The async update on a day is a small idea with a lot of weight. If you are around during the launch, I would be interested in how early teams are actually using those day notes.
+Launch data from [Product Hunt](https://www.producthunt.com/). This project is for personal, non-commercial use and is not affiliated with Product Hunt.

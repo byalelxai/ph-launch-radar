@@ -7,72 +7,36 @@ import re
 from typing import Any
 
 from ph_launch_radar import __version__
-from ph_launch_radar.config import DEFAULT_MODEL, DEFAULT_XAI_API_BASE
+from ph_launch_radar.config import DEFAULT_CATEGORIES, DEFAULT_MODEL, DEFAULT_XAI_API_BASE
 from ph_launch_radar.http import HttpError, JsonPoster, UrllibPoster
-from ph_launch_radar.models import Analysis, Launch
+from ph_launch_radar.models import Classification, Launch
 
-CATEGORIES = (
-    "AI",
-    "Developer Tools",
-    "Productivity",
-    "Design",
-    "Marketing",
-    "SaaS",
-    "Consumer",
-    "Infrastructure",
-    "Health",
-    "Finance",
-    "Education",
-    "Other",
-)
-
-ANALYSIS_SCHEMA: dict[str, Any] = {
+CLASSIFICATION_SCHEMA: dict[str, Any] = {
     "type": "object",
     "additionalProperties": False,
-    "required": [
-        "category",
-        "interest_score",
-        "interest_reason",
-        "summary",
-        "outreach_note",
-    ],
+    "required": ["category", "blurb"],
     "properties": {
         "category": {
             "type": "string",
-            "description": "One of: " + ", ".join(CATEGORIES),
+            "description": "The single best-fitting category from the allowed list.",
         },
-        "interest_score": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 10,
-            "description": "How interesting this launch is for a launch marketer, 0-10.",
-        },
-        "interest_reason": {
+        "blurb": {
             "type": "string",
-            "description": "One or two sentences explaining the score.",
-        },
-        "summary": {
-            "type": "string",
-            "description": "A short, concrete summary of the product in 1-3 sentences.",
-        },
-        "outreach_note": {
-            "type": "string",
-            "description": "A short, friendly note the user could send to the maker.",
+            "description": (
+                "One short line: what the product is, and why it belongs in that category."
+            ),
         },
     },
 }
 
-SYSTEM_PROMPT = """You are Grok, helping a launch marketer review a Product Hunt launch.
+SYSTEM_PROMPT = """You are Grok, assigning a Product Hunt launch to exactly one category for a daily digest.
 
 Return a JSON object that matches the provided schema.
 
 Rules:
-- category: pick the single best fit from: {categories}. Use Other only if none fit.
-- interest_score: integer 0-10 for how noteworthy the launch is (novelty, craft, usefulness, clarity of the pitch). Be honest, not inflated.
-- interest_reason: one or two sentences that justify the score. Do not invent traction, users, or facts that are not in the input.
-- summary: 1-3 sentences on what the product is and who it is for, based only on the provided fields.
-- outreach_note: 2-4 short sentences a person could send to the maker. Be specific, warm, and human. Do not claim you used the product. Do not pitch services, ask for money, or invent a relationship. If a maker first name is provided, use it once.
-""".format(categories=", ".join(CATEGORIES))
+- category: pick the single best fit from this list: {categories}. Use Other only if none of the other labels fit.
+- blurb: one short line (roughly 15-35 words). First say what the product is, then why that category is the right bucket. Base this only on the provided fields. Do not invent traction, users, rankings, or facts that are not in the input. Do not add a sales pitch or a message to the maker.
+"""
 
 REQUEST_TIMEOUT = 180.0
 
@@ -87,6 +51,7 @@ class GrokClient:
         api_key: str,
         model: str = DEFAULT_MODEL,
         api_base: str = DEFAULT_XAI_API_BASE,
+        categories: tuple[str, ...] = DEFAULT_CATEGORIES,
         poster: JsonPoster | None = None,
     ) -> None:
         if not api_key:
@@ -94,31 +59,33 @@ class GrokClient:
         self.api_key = api_key
         self.model = model
         self.api_base = api_base.rstrip("/")
+        self.categories = categories or DEFAULT_CATEGORIES
         self.poster = poster or UrllibPoster()
 
     @property
     def chat_completions_url(self) -> str:
         return f"{self.api_base}/chat/completions"
 
-    def analyze_launch(self, launch: Launch) -> Analysis:
+    def classify_launch(self, launch: Launch) -> Classification:
+        prompt = SYSTEM_PROMPT.format(categories=", ".join(self.categories))
         messages = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": build_user_prompt(launch)},
         ]
         raw = self._complete(messages)
-        return parse_analysis(raw, model=self.model)
+        return parse_classification(raw, categories=self.categories, model=self.model)
 
     def _complete(self, messages: list[dict[str, str]]) -> str:
         payload = {
             "model": self.model,
             "messages": messages,
-            "temperature": 0.4,
+            "temperature": 0.2,
             "response_format": {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "launch_analysis",
+                    "name": "launch_classification",
                     "strict": True,
-                    "schema": ANALYSIS_SCHEMA,
+                    "schema": CLASSIFICATION_SCHEMA,
                 },
             },
         }
@@ -158,7 +125,6 @@ class GrokClient:
 
 
 def build_user_prompt(launch: Launch) -> str:
-    maker = launch.primary_maker()
     makers = ", ".join(
         f"{item.name}" + (f" ({item.handle})" if item.handle else "")
         for item in launch.makers
@@ -169,42 +135,34 @@ def build_user_prompt(launch: Launch) -> str:
         f"Description: {launch.description or '(none)'}",
         f"Topics: {', '.join(launch.topics) or '(none)'}",
         f"Makers: {makers}",
-        f"Maker first name: {maker.first_name if maker and maker.first_name else '(unknown)'}",
         f"Product Hunt URL: {launch.url or '(none)'}",
         f"Website: {launch.website or '(none)'}",
         f"Votes so far: {launch.votes_count}",
-        f"Comments so far: {launch.comments_count}",
+        f"Daily rank: {launch.daily_rank if launch.daily_rank is not None else '(unknown)'}",
     ]
     return "\n".join(lines)
 
 
-def parse_analysis(raw: str, model: str = "") -> Analysis:
+def parse_classification(
+    raw: str,
+    categories: tuple[str, ...] = DEFAULT_CATEGORIES,
+    model: str = "",
+) -> Classification:
     data = extract_json_object(raw)
-    score = data.get("interest_score")
-    try:
-        score_int = int(score)
-    except (TypeError, ValueError) as exc:
-        raise GrokError(f"Invalid interest_score: {score!r}") from exc
-    score_int = max(0, min(10, score_int))
+    category = normalize_category(data.get("category"), categories)
+    blurb = str(data.get("blurb") or "").strip()
+    if not blurb:
+        raise GrokError("Grok JSON is missing a blurb.")
+    return Classification(category=category, blurb=blurb, model=model)
 
-    category = str(data.get("category") or "Other").strip() or "Other"
-    if category not in CATEGORIES:
-        category = "Other"
 
-    reason = str(data.get("interest_reason") or "").strip()
-    summary = str(data.get("summary") or "").strip()
-    outreach = str(data.get("outreach_note") or "").strip()
-    if not reason or not summary or not outreach:
-        raise GrokError("Grok JSON is missing one of: interest_reason, summary, outreach_note.")
-
-    return Analysis(
-        category=category,
-        interest_score=score_int,
-        interest_reason=reason,
-        summary=summary,
-        outreach_note=outreach,
-        model=model,
-    )
+def normalize_category(value: Any, categories: tuple[str, ...]) -> str:
+    text = str(value or "").strip()
+    lookup = {item.casefold(): item for item in categories}
+    if text.casefold() in lookup:
+        return lookup[text.casefold()]
+    fallback = lookup.get("other")
+    return fallback or "Other"
 
 
 def extract_json_object(raw: str) -> dict[str, Any]:

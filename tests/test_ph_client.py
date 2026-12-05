@@ -34,6 +34,7 @@ class ParsePostTests(unittest.TestCase):
                 "website": "https://example.com/harbor-notes",
                 "votesCount": 10,
                 "commentsCount": 2,
+                "dailyRank": 4,
                 "createdAt": "2026-01-15T08:00:00-08:00",
                 "topics": {"edges": [{"node": {"name": "Notes"}}]},
                 "makers": [
@@ -49,6 +50,7 @@ class ParsePostTests(unittest.TestCase):
         )
         self.assertEqual(launch.id, "123")
         self.assertEqual(launch.topics, ("Notes",))
+        self.assertEqual(launch.daily_rank, 4)
         self.assertEqual(launch.makers[0].handle, "@ada-example")
         self.assertEqual(launch.hunter_username, "ada-example")
 

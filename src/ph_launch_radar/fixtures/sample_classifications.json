@@ -1,0 +1,94 @@
+{
+  "sample_data": true,
+  "disclaimer": "SAMPLE DATA \u2014 mocked Grok-style classifications for offline demos. Not produced by a live Grok API call.",
+  "categories": [
+    "AI",
+    "Design",
+    "Developer Tools",
+    "Productivity",
+    "Marketing",
+    "Other"
+  ],
+  "classifications": {
+    "fixture-northstar-inbox": {
+      "category": "Productivity",
+      "blurb": "An email client that collapses overnight mail into a morning brief, so it belongs with tools that cut daily busywork."
+    },
+    "fixture-claymore-cli": {
+      "category": "Developer Tools",
+      "blurb": "A terminal log viewer that lines up timestamps and errors, which is a classic developer-tool job."
+    },
+    "fixture-meadow-calendar": {
+      "category": "Productivity",
+      "blurb": "A calmer shared week view with focus blocks and async updates, aimed at teams who want fewer meetings."
+    },
+    "fixture-lumen-palette": {
+      "category": "Design",
+      "blurb": "A living color system that stays in sync across design files and code, which is core design-ops work."
+    },
+    "fixture-hearth-copy": {
+      "category": "Marketing",
+      "blurb": "A launch-page copy helper that turns a brief into headlines and sections, so it sits with marketing tools."
+    },
+    "fixture-driftline-models": {
+      "category": "AI",
+      "blurb": "A runtime for small on-device models in mobile apps, which is an applied AI product rather than a generic utility."
+    },
+    "fixture-paperplane-boards": {
+      "category": "Design",
+      "blurb": "A moodboard tool that keeps references linked to live design files, built for visual design collaboration."
+    },
+    "fixture-quilt-agents": {
+      "category": "AI",
+      "blurb": "Research agents that return a brief with sources, so the product is an AI research workflow, not just a notes app."
+    },
+    "fixture-keystone-hooks": {
+      "category": "Developer Tools",
+      "blurb": "A webhook debugger with one-click replay, which is infrastructure work for people shipping APIs."
+    },
+    "fixture-wren-transcripts": {
+      "category": "AI",
+      "blurb": "Meeting transcripts that tag decisions and follow-ups, using language models as the main feature."
+    },
+    "fixture-atlas-sprint": {
+      "category": "Productivity",
+      "blurb": "A week-scoped sprint board that hides later work, built to keep planning short and focused."
+    },
+    "fixture-cobalt-diffs": {
+      "category": "Developer Tools",
+      "blurb": "A pull-request diff viewer that calms generated files, which is a code-review tool for engineers."
+    },
+    "fixture-marigold-type": {
+      "category": "Design",
+      "blurb": "A type-scale generator that exports shared tokens, squarely in typography and design-system work."
+    },
+    "fixture-nimbus-chat": {
+      "category": "AI",
+      "blurb": "Team chat with an on-device assistant that can summarize threads, so the distinctive feature is the local model."
+    },
+    "fixture-folio-campaigns": {
+      "category": "Marketing",
+      "blurb": "A launch calendar that turns a brief into email, social, and page tasks for a marketing team."
+    },
+    "fixture-spindle-ui": {
+      "category": "Design",
+      "blurb": "Component previews attached to the design source, made for design-system handoff."
+    },
+    "fixture-rustle-search": {
+      "category": "AI",
+      "blurb": "Local search over notes and PDFs with plain-language queries, driven by an on-device index rather than a generic file browser."
+    },
+    "fixture-cinder-logs": {
+      "category": "Developer Tools",
+      "blurb": "A shared log viewer with saved queries, which is a day-to-day tool for engineering teams."
+    },
+    "fixture-vale-brand": {
+      "category": "Marketing",
+      "blurb": "A shared brand kit plus launch checklist, aimed at marketing teams briefing freelancers."
+    },
+    "fixture-oak-standups": {
+      "category": "Productivity",
+      "blurb": "Async stand-ups rolled into a daily digest, a workflow tool for skipping a recurring meeting."
+    }
+  }
+}

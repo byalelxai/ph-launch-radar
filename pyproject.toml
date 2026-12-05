@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ph-launch-radar"
-version = "0.1.0"
-description = "Scan a day's Product Hunt launches and use the Grok API to categorize, score, summarize, and draft maker outreach."
+version = "0.2.0"
+description = "A daily Product Hunt top-10 digest, grouped into categories with the Grok API."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Aleksandar Blazhev" }]

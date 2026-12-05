@@ -37,3 +37,10 @@ def ph_day_window(day: date) -> tuple[datetime, datetime]:
 def ph_day_window_iso(day: date) -> tuple[str, str]:
     start, end = ph_day_window(day)
     return start.isoformat(), end.isoformat()
+
+
+def date_range_ending(end: date, days: int) -> list[date]:
+    """Return `days` consecutive dates ending on `end`, oldest first."""
+    if days < 1:
+        raise ValueError("days must be at least 1")
+    return [end - timedelta(days=offset) for offset in range(days - 1, -1, -1)]

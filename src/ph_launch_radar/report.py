@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from ph_launch_radar.models import AnalyzedLaunch, RadarReport
+from ph_launch_radar.config import ATTRIBUTION_MARKDOWN, PRODUCT_HUNT_HOME
+from ph_launch_radar.models import ClassifiedLaunch, RadarReport
+
+if TYPE_CHECKING:
+    from ph_launch_radar.history import TrendSummary
 
 SAMPLE_BANNER = (
     "SAMPLE DATA — this report was generated in dry-run / fixture mode. "
@@ -14,59 +19,94 @@ SAMPLE_BANNER = (
 )
 
 
-def render_markdown(report: RadarReport) -> str:
-    lines: list[str] = ["# Product Hunt Launch Radar", ""]
-    if report.sample_data or report.dry_run:
+def render_markdown(
+    report: RadarReport,
+    trends: TrendSummary | None = None,
+) -> str:
+    lines: list[str] = [f"# Product Hunt Launch Radar — {report.date}", ""]
+    if trends and trends.days > 1:
+        lines = [f"# Product Hunt Launch Radar — {trends.start} to {trends.end}", ""]
+        if report.sample_data or report.dry_run or trends.sample_data:
+            lines.extend([f"> **{SAMPLE_BANNER}**", ""])
+        lines.extend(_trends_section(trends))
+        lines.extend([f"## Daily digest — {report.date}", ""])
+        if report.sample_data or report.dry_run:
+            # Banner already shown at the top for multi-day sample runs.
+            pass
+    elif report.sample_data or report.dry_run:
         lines.extend([f"> **{SAMPLE_BANNER}**", ""])
 
-    lines.extend(
-        [
-            f"- **Day:** {report.date} ({report.timezone})",
-            f"- **Window:** `{report.posted_after}` → `{report.posted_before}`",
-            f"- **Launches:** {len(report.launches)}"
-            + (f" (limit {report.limit})" if report.limit else ""),
-            f"- **Grok model:** `{report.model}`",
-            f"- **Mode:** {'dry-run (fixtures, no API calls)' if report.dry_run else 'live APIs'}",
-            "",
-        ]
-    )
+    lines.extend(_meta_lines(report))
     for note in report.notes:
         lines.append(f"- {note}")
     if report.notes:
         lines.append("")
 
     if not report.launches:
-        lines.extend(["No launches found for this day.", ""])
-        return "\n".join(lines)
+        lines.extend(["No launches found for this day.", "", ATTRIBUTION_MARKDOWN, ""])
+        return "\n".join(lines).rstrip() + "\n"
 
-    ranked = sorted(
-        report.launches,
-        key=lambda item: (-item.analysis.interest_score, item.launch.name.lower()),
+    ranked = report.ranked()
+    lines.extend(["## Today's top 10" if report.limit == 10 else f"## Today's top {report.limit}", ""])
+    lines.extend([_top_table(ranked), ""])
+
+    lines.extend(
+        [
+            f"## Top {report.per_category} by category",
+            "",
+            "Only categories that appear in this day's list are shown. "
+            "Within each category, products are ordered by their Product Hunt position. "
+            f"Up to {report.per_category} are listed.",
+            "",
+        ]
     )
-    lines.extend(["## Ranked by interest score", "", _scoreboard(ranked), ""])
-
-    for index, item in enumerate(ranked, start=1):
-        lines.extend(_launch_section(index, item))
+    for category, items in report.by_category():
+        lines.append(f"### {category}")
+        lines.append("")
+        for index, item in enumerate(items, start=1):
+            lines.append(_category_line(index, item))
         lines.append("")
 
+    lines.extend([ATTRIBUTION_MARKDOWN, ""])
     return "\n".join(lines).rstrip() + "\n"
 
 
-def render_json(report: RadarReport) -> str:
+def render_json(
+    report: RadarReport,
+    trends: TrendSummary | None = None,
+) -> str:
+    if trends and trends.days > 1:
+        payload: dict = {
+            "start": trends.start,
+            "end": trends.end,
+            "trends": trends.to_dict(),
+            "latest": report.to_dict(),
+        }
+        if report.sample_data or report.dry_run or trends.sample_data:
+            payload["disclaimer"] = SAMPLE_BANNER
+            payload["sample_data"] = True
+        payload["attribution"] = report.to_dict()["attribution"]
+        payload["attribution_url"] = PRODUCT_HUNT_HOME
+        return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
+
     payload = report.to_dict()
     if report.sample_data or report.dry_run:
         payload["disclaimer"] = SAMPLE_BANNER
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
-def write_reports(report: RadarReport, destinations: list[Path]) -> list[Path]:
+def write_reports(
+    report: RadarReport,
+    destinations: list[Path],
+    trends: TrendSummary | None = None,
+) -> list[Path]:
     written: list[Path] = []
     for path in destinations:
         path.parent.mkdir(parents=True, exist_ok=True)
         if path.suffix.lower() == ".json":
-            path.write_text(render_json(report), encoding="utf-8")
+            path.write_text(render_json(report, trends=trends), encoding="utf-8")
         else:
-            path.write_text(render_markdown(report), encoding="utf-8")
+            path.write_text(render_markdown(report, trends=trends), encoding="utf-8")
         written.append(path)
     return written
 
@@ -103,63 +143,66 @@ def resolve_output_paths(out: str | None, fmt: str) -> list[Path] | None:
     raise ValueError(f"Unknown format: {fmt}")
 
 
-def _scoreboard(items: list[AnalyzedLaunch]) -> str:
-    rows = ["| Score | Product | Category | Tagline |", "| ---: | --- | --- | --- |"]
+def _meta_lines(report: RadarReport) -> list[str]:
+    scope = f"Top {report.limit} by {report.order.lower()}"
+    return [
+        f"- **Day:** {report.date} ({report.timezone})",
+        f"- **Window:** `{report.posted_after}` → `{report.posted_before}`",
+        f"- **Scope:** {scope} ({len(report.launches)} launches)",
+        f"- **Categories:** {', '.join(report.categories)}",
+        f"- **Grok model:** `{report.model}`",
+        f"- **Mode:** {'dry-run (fixtures, no API calls)' if report.dry_run else 'live APIs'}",
+        "",
+    ]
+
+
+def _top_table(items: list[ClassifiedLaunch]) -> str:
+    rows = ["| # | Product | Votes | Category | Tagline |", "| ---: | --- | ---: | --- | --- |"]
     for item in items:
         launch = item.launch
         name = _md_link(launch.name, launch.url)
-        tagline = _cell(launch.tagline)
         rows.append(
-            f"| {item.analysis.interest_score}/10 | {name} | {_cell(item.analysis.category)} | {tagline} |"
+            f"| {item.position} | {name} | {launch.votes_count} | {_cell(item.classification.category)} | {_cell(launch.tagline)} |"
         )
     return "\n".join(rows)
 
 
-def _launch_section(index: int, item: AnalyzedLaunch) -> list[str]:
+def _category_line(index: int, item: ClassifiedLaunch) -> str:
     launch = item.launch
-    analysis = item.analysis
-    title = launch.name
-    if launch.url:
-        title = f"[{launch.name}]({launch.url})"
-    lines = [
-        f"## {index}. {title}",
-        "",
-        f"{launch.tagline}" if launch.tagline else "",
-        "",
-        f"- **Interest:** {analysis.interest_score}/10 — {analysis.interest_reason}",
-        f"- **Category:** {analysis.category}",
-    ]
-    if launch.topics:
-        lines.append(f"- **Topics:** {', '.join(launch.topics)}")
-    if launch.makers:
-        makers = ", ".join(_maker_label(m) for m in launch.makers)
-        lines.append(f"- **Makers:** {makers}")
-    if launch.website:
-        lines.append(f"- **Website:** {launch.website}")
-    lines.append(f"- **Votes / comments:** {launch.votes_count} / {launch.comments_count}")
-    lines.extend(
-        [
-            "",
-            "### Summary",
-            "",
-            analysis.summary,
-            "",
-            "### Outreach draft",
-            "",
-            analysis.outreach_note,
-        ]
+    name = _md_link(launch.name, launch.url)
+    return (
+        f"{index}. {name} (PH #{item.position}, {launch.votes_count} votes) — "
+        f"{item.classification.blurb}"
     )
-    return [line for line in lines if line is not None]
 
 
-def _maker_label(maker: object) -> str:
-    name = getattr(maker, "name", "Maker")
-    handle = getattr(maker, "handle", None)
-    url = getattr(maker, "url", None)
-    label = f"{name} ({handle})" if handle else name
-    if url:
-        return f"[{label}]({url})"
-    return label
+def _trends_section(trends: TrendSummary) -> list[str]:
+    dates = _trend_dates(trends)
+    header = "| Category | " + " | ".join(dates) + " |"
+    divider = "| --- | " + " | ".join(["---:" for _ in dates]) + " |"
+    rows = [header, divider]
+    for category in trends.categories:
+        cells = [str(trends.counts.get(category, {}).get(day, 0)) for day in dates]
+        if not any(int(cell) > 0 for cell in cells):
+            continue
+        rows.append("| " + " | ".join([category, *cells]) + " |")
+    return [
+        "## Category trends",
+        "",
+        "How many of each day's top list landed in each category.",
+        "",
+        *rows,
+        "",
+    ]
+
+
+def _trend_dates(trends: TrendSummary) -> list[str]:
+    dates: list[str] = []
+    for counts in trends.counts.values():
+        for day in counts:
+            if day not in dates:
+                dates.append(day)
+    return sorted(dates)
 
 
 def _md_link(text: str, url: str | None) -> str:

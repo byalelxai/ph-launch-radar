@@ -1,9 +1,18 @@
-"""Shared data models for launches and Grok analyses."""
+"""Shared data models for launches and category classifications."""
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from typing import Any
+
+from ph_launch_radar.config import (
+    ATTRIBUTION_LINE,
+    DEFAULT_CATEGORIES,
+    DEFAULT_LIMIT,
+    DEFAULT_ORDER,
+    DEFAULT_PER_CATEGORY,
+    PRODUCT_HUNT_HOME,
+)
 
 
 @dataclass(frozen=True)
@@ -17,12 +26,6 @@ class Maker:
     def handle(self) -> str | None:
         return f"@{self.username}" if self.username else None
 
-    @property
-    def first_name(self) -> str | None:
-        if not self.name:
-            return None
-        return self.name.split()[0]
-
 
 @dataclass(frozen=True)
 class Launch:
@@ -35,27 +38,21 @@ class Launch:
     website: str | None = None
     votes_count: int = 0
     comments_count: int = 0
+    daily_rank: int | None = None
     created_at: str | None = None
     topics: tuple[str, ...] = ()
     makers: tuple[Maker, ...] = ()
     hunter_name: str | None = None
     hunter_username: str | None = None
 
-    def primary_maker(self) -> Maker | None:
-        return self.makers[0] if self.makers else None
-
     def to_dict(self) -> dict[str, Any]:
-        data = asdict(self)
-        return data
+        return asdict(self)
 
 
 @dataclass(frozen=True)
-class Analysis:
+class Classification:
     category: str
-    interest_score: int
-    interest_reason: str
-    summary: str
-    outreach_note: str
+    blurb: str
     model: str = ""
 
     def to_dict(self) -> dict[str, Any]:
@@ -63,12 +60,17 @@ class Analysis:
 
 
 @dataclass(frozen=True)
-class AnalyzedLaunch:
+class ClassifiedLaunch:
+    position: int
     launch: Launch
-    analysis: Analysis
+    classification: Classification
 
     def to_dict(self) -> dict[str, Any]:
-        return {"launch": self.launch.to_dict(), "analysis": self.analysis.to_dict()}
+        return {
+            "position": self.position,
+            "launch": self.launch.to_dict(),
+            "classification": self.classification.to_dict(),
+        }
 
 
 @dataclass
@@ -77,12 +79,33 @@ class RadarReport:
     timezone: str
     posted_after: str
     posted_before: str
-    limit: int
-    model: str
-    dry_run: bool
-    sample_data: bool
-    launches: list[AnalyzedLaunch] = field(default_factory=list)
+    limit: int = DEFAULT_LIMIT
+    order: str = DEFAULT_ORDER
+    model: str = ""
+    dry_run: bool = False
+    sample_data: bool = False
+    categories: tuple[str, ...] = DEFAULT_CATEGORIES
+    per_category: int = DEFAULT_PER_CATEGORY
+    launches: list[ClassifiedLaunch] = field(default_factory=list)
     notes: tuple[str, ...] = ()
+
+    def ranked(self) -> list[ClassifiedLaunch]:
+        return sorted(self.launches, key=lambda item: item.position)
+
+    def by_category(self) -> list[tuple[str, list[ClassifiedLaunch]]]:
+        groups: list[tuple[str, list[ClassifiedLaunch]]] = []
+        for category in self.categories:
+            items = [item for item in self.ranked() if item.classification.category == category]
+            if items:
+                groups.append((category, items[: self.per_category]))
+        return groups
+
+    def category_counts(self) -> dict[str, int]:
+        counts = {category: 0 for category in self.categories}
+        for item in self.launches:
+            category = item.classification.category
+            counts[category] = counts.get(category, 0) + 1
+        return counts
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -91,10 +114,20 @@ class RadarReport:
             "posted_after": self.posted_after,
             "posted_before": self.posted_before,
             "limit": self.limit,
+            "order": self.order,
             "model": self.model,
             "dry_run": self.dry_run,
             "sample_data": self.sample_data,
+            "categories": list(self.categories),
+            "per_category": self.per_category,
             "notes": list(self.notes),
             "count": len(self.launches),
-            "launches": [item.to_dict() for item in self.launches],
+            "launches": [item.to_dict() for item in self.ranked()],
+            "by_category": {
+                category: [item.to_dict() for item in items]
+                for category, items in self.by_category()
+            },
+            "category_counts": self.category_counts(),
+            "attribution": ATTRIBUTION_LINE,
+            "attribution_url": PRODUCT_HUNT_HOME,
         }

@@ -2,7 +2,13 @@ import unittest
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
-from ph_launch_radar.dates import parse_iso_date, ph_day_window, ph_day_window_iso, today_in_ph_tz
+from ph_launch_radar.dates import (
+    date_range_ending,
+    parse_iso_date,
+    ph_day_window,
+    ph_day_window_iso,
+    today_in_ph_tz,
+)
 
 
 class DateWindowTests(unittest.TestCase):
@@ -27,9 +33,16 @@ class DateWindowTests(unittest.TestCase):
         self.assertEqual(end[:10], "2026-07-05")
 
     def test_today_follows_pacific_time(self) -> None:
-        # 1am UTC on 16 Jan is still 15 Jan in Pacific Time (UTC-8).
         now = datetime(2026, 1, 16, 1, 0, tzinfo=ZoneInfo("UTC"))
         self.assertEqual(today_in_ph_tz(now), date(2026, 1, 15))
+
+    def test_date_range_ending_is_oldest_first(self) -> None:
+        days = date_range_ending(date(2026, 1, 15), 3)
+        self.assertEqual(days, [date(2026, 1, 13), date(2026, 1, 14), date(2026, 1, 15)])
+
+    def test_date_range_rejects_zero(self) -> None:
+        with self.assertRaises(ValueError):
+            date_range_ending(date(2026, 1, 15), 0)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,26 @@ DEFAULT_MODEL = "grok-4.7"
 DEFAULT_XAI_API_BASE = "https://api.x.ai/v1"
 DEFAULT_PH_API_URL = "https://api.producthunt.com/v2/api/graphql"
 PH_TIMEZONE = "America/Los_Angeles"
-DEFAULT_LIMIT = 20
+DEFAULT_LIMIT = 10
+DEFAULT_PER_CATEGORY = 3
+DEFAULT_ORDER = "VOTES"
+DEFAULT_CATEGORIES = (
+    "AI",
+    "Design",
+    "Developer Tools",
+    "Productivity",
+    "Marketing",
+    "Other",
+)
+PRODUCT_HUNT_HOME = "https://www.producthunt.com/"
+ATTRIBUTION_LINE = (
+    "Launch data from Product Hunt (https://www.producthunt.com/). "
+    "This project is for personal, non-commercial use and is not affiliated with Product Hunt."
+)
+ATTRIBUTION_MARKDOWN = (
+    "Launch data from [Product Hunt](https://www.producthunt.com/). "
+    "This project is for personal, non-commercial use and is not affiliated with Product Hunt."
+)
 
 
 def load_dotenv(path: Path | None = None) -> Path | None:
@@ -46,6 +65,28 @@ def load_dotenv(path: Path | None = None) -> Path | None:
     return env_path
 
 
+def parse_category_list(value: str | None) -> tuple[str, ...]:
+    """Parse a comma-separated category list, always keeping an Other fallback."""
+    if value is None or not str(value).strip():
+        return DEFAULT_CATEGORIES
+    parts = [item.strip() for item in str(value).split(",")]
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for part in parts:
+        if not part:
+            continue
+        key = part.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        ordered.append(part)
+    if not ordered:
+        return DEFAULT_CATEGORIES
+    if "other" not in seen:
+        ordered.append("Other")
+    return tuple(ordered)
+
+
 @dataclass(frozen=True)
 class Settings:
     xai_api_key: str | None
@@ -53,6 +94,7 @@ class Settings:
     xai_model: str
     xai_api_base: str
     ph_api_url: str
+    categories: tuple[str, ...]
 
     @classmethod
     def from_env(cls, env_file: Path | None = None) -> Settings:
@@ -65,6 +107,7 @@ class Settings:
                 "/"
             ),
             ph_api_url=os.environ.get("PRODUCT_HUNT_API_URL") or DEFAULT_PH_API_URL,
+            categories=parse_category_list(os.environ.get("PH_RADAR_CATEGORIES")),
         )
 
     def missing_live_keys(self) -> list[str]:
@@ -86,5 +129,6 @@ def missing_keys_message(missing: list[str]) -> str:
     return (
         f"Missing required environment variable(s): {listed}.\n"
         "Copy .env.example to .env and add your keys, or export them in your shell.\n"
+        "Use your own Product Hunt developer token; do not share tokens.\n"
         "For an offline demo that does not call any API, use --dry-run."
     )
